@@ -3,7 +3,7 @@ title: 'Index a PDF library'
 description: "Upload PDFs and search them with text queries that match both the sentences and the page images."
 ---
 
-{/* The starter code is copied from docs/readme-examples/pdf_app.py. Keep them the same. */}
+{/* The starter code is copied from docs/readme-examples/pdf_app.py. Keep them the same, except for single blank lines here. */}
 
 In this quickstart, you build a PDF search backend: an HTTP API that your own app can call to upload PDFs and search them with text queries, which match both the sentences and the page images. It has no user interface, so here you call it with `curl`. The tables, model calls and API endpoints are in a single Python file.
 
@@ -44,9 +44,7 @@ from pixeltable.serving import FastAPIRouter
 
 TableModel = pxt.model_base()
 
-
 # Step 1: Split PDFs into sentences and pages
-
 
 class Documents(TableModel, name='documents'):
     # an auto-generated id as primary key
@@ -55,10 +53,8 @@ class Documents(TableModel, name='documents'):
     # input column
     doc: pxt.Document
 
-
 # CLIP embeds text and images in one vector space, so a text query finds pages too
 clip_embed = pxtf.huggingface.clip.using(model_id='openai/clip-vit-base-patch32')
-
 
 class Chunks(
     TableModel,
@@ -73,7 +69,6 @@ class Chunks(
     # we're adding an embedding index on the 'text' column
     __indexes__ = [pxt.EmbeddingIndex(text, embedding=clip_embed)]
 
-
 class Pages(
     TableModel,
     name='pages',
@@ -86,7 +81,6 @@ class Pages(
     # we're adding an embedding index on the 'image' column
     __indexes__ = [pxt.EmbeddingIndex(image, embedding=clip_embed)]
 
-
 # Step 2: Serve uploads and search
 
 api = FastAPIRouter()
@@ -98,7 +92,6 @@ api.add_insert_route(
 
 app = FastAPI()
 app.include_router(api)
-
 
 # GET /search?query=... returns the 5 closest sentences and the 5 closest pages
 @app.get('/search')

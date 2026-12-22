@@ -43,7 +43,6 @@ Replace `org` with that name everywhere you see `pxt://org:main` on this page. I
 
     TableModel = pxt.model_base()
 
-
     class Photos(TableModel, name='photos'):
         title: pxt.String
         photo: pxt.Image
@@ -105,18 +104,15 @@ Add endpoints when something other than Python needs your table, such as a web a
 
     TableModel = pxt.model_base()
 
-
     class Photos(TableModel, name='photos'):
         title: pxt.String
         photo: pxt.Image
         quantized = photo.quantize(colors=8).convert(mode='RGB')
         width = photo.width
 
-
     @pxt.query
     def all_photos() -> pxt.Query:
         return Photos.select(Photos.title, Photos.quantized)
-
 
     api = FastAPIRouter(name='photos')
     api.add_insert_route(

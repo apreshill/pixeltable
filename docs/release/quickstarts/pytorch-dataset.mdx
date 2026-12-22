@@ -3,7 +3,7 @@ title: 'Create a PyTorch dataset'
 description: "Score a collection of labeled photos with your own PyTorch model and train a classifier on the best ones."
 ---
 
-{/* The starter code is copied from docs/readme-examples/photos.py, docs/readme-examples/load_photos.py, docs/readme-examples/train_classifier.py. Keep them the same. */}
+{/* The starter code is copied from docs/readme-examples/photos.py, docs/readme-examples/load_photos.py, docs/readme-examples/train_classifier.py. Keep them the same, except for single blank lines here. */}
 
 In this quickstart, you score a collection of labeled photos with your own PyTorch model, then train a classifier on the best ones. Pixeltable stores each photo, its label and its score together in one table.
 
@@ -43,15 +43,12 @@ from torchvision.transforms.functional import to_tensor
 
 model = torch.load('/models/quality.pt', weights_only=False).eval()  # your own PyTorch model
 
-
 @pxt.udf(batch_size=32)
 def rate_quality(images: Batch[PIL.Image.Image]) -> Batch[float]:
     batch = torch.stack([to_tensor(img) for img in images])
     return model(batch).squeeze(1).tolist()
 
-
 TableModel = pxt.model_base()
-
 
 class Photos(TableModel, name='photos'):
     image: pxt.Image

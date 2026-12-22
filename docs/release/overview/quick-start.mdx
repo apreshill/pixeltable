@@ -85,18 +85,15 @@ from pixeltable.serving import FastAPIRouter
 
 TableModel = pxt.model_base()
 
-
 class Photos(TableModel, name='photos'):
     title: pxt.String
     photo: pxt.Image
     quantized = photo.quantize(colors=8).convert(mode='RGB')
     width = photo.width
 
-
 @pxt.query
 def all_photos() -> pxt.Query:
     return Photos.select(Photos.title, Photos.quantized)
-
 
 api = FastAPIRouter(name='photos')
 api.add_insert_route(

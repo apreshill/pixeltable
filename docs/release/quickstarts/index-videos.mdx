@@ -3,7 +3,7 @@ title: 'Index a video database'
 description: "Upload videos and search them with text queries that match both the transcript and the video frames."
 ---
 
-{/* The starter code is copied from docs/readme-examples/video_app.py. Keep them the same. */}
+{/* The starter code is copied from docs/readme-examples/video_app.py. Keep them the same, except for single blank lines here. */}
 
 In this quickstart, you build a video search backend: an HTTP API that your own app can call to upload videos and search them with text queries, which match both the transcript and the video frames. It has no user interface, so here you call it with `curl`. The tables, model calls and API endpoints are in a single Python file.
 
@@ -48,9 +48,7 @@ from pixeltable.serving import FastAPIRouter
 
 TableModel = pxt.model_base()
 
-
 # Step 1: Transcribe videos
-
 
 class Videos(TableModel, name='videos'):
     # an auto-generated id as primary key
@@ -63,12 +61,10 @@ class Videos(TableModel, name='videos'):
     audio = pxtf.video.extract_audio(video, format='mp3')
     transcript = pxtf.whisper.transcribe(audio, model='base.en')
 
-
 # Step 2: Index sentences and frames
 
 # CLIP embeds text and images in one vector space, so a text query finds frames too
 clip_embed = pxtf.huggingface.clip.using(model_id='openai/clip-vit-base-patch32')
-
 
 # string_splitter and frame_iterator are used to create views;
 # users can also create custom iterators for complex structure transformations ("chunking")
@@ -83,7 +79,6 @@ class Sentences(
     # we're adding an embedding index on the 'text' column
     __indexes__ = [pxt.EmbeddingIndex(text, embedding=clip_embed)]
 
-
 class Frames(
     TableModel,
     name='frames',
@@ -96,7 +91,6 @@ class Frames(
     # we're adding an embedding index on the 'frame' column
     __indexes__ = [pxt.EmbeddingIndex(frame, embedding=clip_embed)]
 
-
 # Step 3: Serve uploads and search
 
 api = FastAPIRouter()
@@ -106,7 +100,6 @@ api.add_insert_route(Videos, path='/videos', uploadfile_inputs=[Videos.video], o
 
 app = FastAPI()
 app.include_router(api)
-
 
 # GET /search?query=... returns the 5 closest sentences and the 5 closest frames
 @app.get('/search')

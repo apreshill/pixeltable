@@ -3,7 +3,7 @@ title: 'Index an image collection'
 description: "Upload images and search them with text queries, including queries for small details."
 ---
 
-{/* The starter code is copied from docs/readme-examples/image_app.py. Keep them the same. */}
+{/* The starter code is copied from docs/readme-examples/image_app.py. Keep them the same, except for single blank lines here. */}
 
 In this quickstart, you build an image search backend: an HTTP API that your own app can call to upload images and search them with text queries, including queries for small details. It has no user interface, so here you call it with `curl`. The tables, model calls and API endpoints are in a single Python file.
 
@@ -49,7 +49,6 @@ clip_embed = pxtf.huggingface.clip.using(model_id='openai/clip-vit-base-patch32'
 
 TableModel = pxt.model_base()
 
-
 class Images(TableModel, name='images'):
     # an auto-generated id as primary key
     id = pxt.Column(value=pxtf.uuid.uuid7(), primary_key=True)
@@ -63,9 +62,7 @@ class Images(TableModel, name='images'):
     # we're adding an embedding index on the 'image' column
     __indexes__ = [pxt.EmbeddingIndex(image, embedding=clip_embed)]
 
-
 # Step 2: Index tiles
-
 
 class Tiles(
     TableModel,
@@ -80,7 +77,6 @@ class Tiles(
     # we're adding an embedding index on the 'tile' column
     __indexes__ = [pxt.EmbeddingIndex(tile, embedding=clip_embed)]
 
-
 # Step 3: Serve uploads and search
 
 api = FastAPIRouter()
@@ -90,7 +86,6 @@ api.add_insert_route(Images, path='/images', uploadfile_inputs=[Images.image], o
 
 app = FastAPI()
 app.include_router(api)
-
 
 # GET /search?query=... merges the 5 closest images and the 5 closest tiles, most similar first
 @app.get('/search')
