@@ -80,7 +80,8 @@ the same PR. On these pages:
   "You" is the developer building the backend. Say what they're building (an HTTP API with no user interface) and that
   their own app calls it.
 - The Quickstart has the same structure as the pages in `quickstarts/`. It is local only and ends
-  with cards for what to build next. `quickstarts/cloud.mdx` deploys the same app and says what Cloud is first. The app
+  with cards for what to build next. `quickstarts/cloud.mdx` says what Cloud is, creates a
+  hosted table, then adds API endpoints as an optional second part. The app
   and Cloud commands match the quickstart in the Cloud dashboard. Changing a column and recomputing it belongs in How it works.
 - What reruns, how failures are stored and how versions work live in How it works. The README keeps a short list,
   and the other pages link there.

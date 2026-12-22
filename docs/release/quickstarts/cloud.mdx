@@ -1,20 +1,21 @@
 ---
-title: 'Deploy to Pixeltable Cloud'
-description: 'Run your Pixeltable backend as a hosted service that your app can call from anywhere.'
+title: 'Create a table in Pixeltable Cloud'
+description: 'Keep your data in a hosted table that you and your team can use from anywhere. Add API endpoints if you need them.'
 ---
 
-{/* The code matches overview/quick-start.mdx. The code and commands match the quickstart in the Cloud dashboard (pixeltable-cloud, dashboard-quick-start.ts). Keep them the same. */}
+{/* The code and commands match the quickstart in the Cloud dashboard (pixeltable-cloud, dashboard-quick-start.ts), and the last app.py matches overview/quick-start.mdx. Keep them the same. */}
 
-Pixeltable Cloud runs your Pixeltable code as a hosted service. Your tables are in a hosted database instead of on your machine, and your API endpoints have a public URL protected by an API key. The Python file is the same one you run locally.
+Pixeltable Cloud runs the same code as Pixeltable on your machine, but your tables are in a hosted database. You can open a hosted table in Python from any machine where you're signed in, and share it with your team.
 
-In this quickstart, you deploy the photo backend from the main [Quickstart](/overview/quick-start), which stores photos and makes an 8-color version of each one. If you're new to Pixeltable, start there: it explains the code and needs no account.
+In this quickstart, you create a hosted table of photos with computed columns and insert rows from Python. If another app needs to call it over HTTP, you can then add hosted API endpoints. That part is optional.
+
+New to Pixeltable? The main [Quickstart](/overview/quick-start) runs on your machine and needs no account.
 
 ## Key concepts
 
 - **Organization**: Your account's workspace in Pixeltable Cloud. It has a unique name.
-- **Database**: Holds your tables and runs your services. A new organization comes with one named `main`.
+- **Database**: Holds your hosted tables. A new organization comes with one named `main`.
 - **Database URI**: The address of a hosted database, such as `pxt://org:main`. You use it in commands where you'd use a name like `my_app` locally.
-- **API key**: Lets your app call your hosted endpoints.
 
 ## Prerequisites
 
@@ -31,56 +32,34 @@ pxt org list
 
 Replace `org` with that name everywhere you see `pxt://org:main` on this page. If the list is empty, create an organization with `pxt org create NAME`.
 
-## Starter code
-
-If you don't have `app.py` from the main Quickstart, copy this code into a file with that name in `my-app`:
-
-```python app.py
-import pixeltable as pxt
-from pixeltable.serving import FastAPIRouter
-
-TableModel = pxt.model_base()
-
-
-class Photos(TableModel, name='photos'):
-    title: pxt.String
-    photo: pxt.Image
-    quantized = photo.quantize(colors=8).convert(mode='RGB')
-    width = photo.width
-
-
-@pxt.query
-def all_photos() -> pxt.Query:
-    return Photos.select(Photos.title, Photos.quantized)
-
-
-api = FastAPIRouter(name='photos')
-api.add_insert_route(
-    Photos,
-    path='/insert',
-    inputs=[Photos.title, Photos.photo],
-    outputs=[Photos.quantized, Photos.width],
-)
-api.add_query_route(path='/list', query=all_photos)
-```
-
-## Run it
+## Create a hosted table
 
 <Steps>
-  <Step title="Upload your project">
-    ```bash
-    pxt init
-    pxt db update pxt://org:main --add-config-entry -f
+  <Step title="Declare the table">
+    Copy this code into a file named `app.py` in `my-app`. If you have `app.py` from the main Quickstart, you can use it as it is.
+
+    ```python app.py
+    import pixeltable as pxt
+
+    TableModel = pxt.model_base()
+
+
+    class Photos(TableModel, name='photos'):
+        title: pxt.String
+        photo: pxt.Image
+        quantized = photo.quantize(colors=8).convert(mode='RGB')
+        width = photo.width
     ```
 
-    `pxt init` makes the folder a project, and does nothing if it already is one. `pxt db update` uploads the project to your database. The first upload takes about 5 minutes, because Cloud builds an environment with your Python packages.
+    `title` and `photo` are columns you fill in. `quantized`, an 8-color version of the photo, and `width` are computed columns, which Pixeltable fills in for each row.
   </Step>
   <Step title="Create the table">
     ```bash
+    pxt init
     pxt schema update app.py pxt://org:main -f
     ```
 
-    This creates the `photos` table in your hosted database.
+    `pxt init` makes the folder a project. `pxt schema update` creates the `photos` table in your hosted database.
   </Step>
   <Step title="Insert photos">
     Copy this code into a file named `insert_cloud_photos.py`:
@@ -102,15 +81,61 @@ api.add_query_route(path='/list', query=all_photos)
     python insert_cloud_photos.py
     ```
 
-    The script runs on your machine, and the table and its computed columns are in Cloud. You can also see the table in the [Cloud dashboard](https://www.pixeltable.com/dashboard).
+    The script runs on your machine, and Cloud computes the columns and stores the rows. You can also see the table in the [Cloud dashboard](https://www.pixeltable.com/dashboard).
   </Step>
-  <Step title="Start the service">
+</Steps>
+
+You now have a hosted table. To use it from other Python code, call `pxt.get_table('pxt://org:main/photos')`.
+
+<Note>
+  This table uses only functions that come with Pixeltable. If your columns call your own Python functions, run `pxt db update pxt://org:main --add-config-entry` before `pxt schema update`, so Cloud has your code.
+</Note>
+
+## Optional: add API endpoints
+
+Add endpoints when something other than Python needs your table, such as a web app. Cloud runs them as a service with a public URL, protected by an API key.
+
+<Steps>
+  <Step title="Declare the endpoints">
+    Replace the code in `app.py` with this version. It has the same table, plus one endpoint to insert a photo and one to list them all. If your `app.py` is from the main Quickstart, it already has them.
+
+    ```python app.py
+    import pixeltable as pxt
+    from pixeltable.serving import FastAPIRouter
+
+    TableModel = pxt.model_base()
+
+
+    class Photos(TableModel, name='photos'):
+        title: pxt.String
+        photo: pxt.Image
+        quantized = photo.quantize(colors=8).convert(mode='RGB')
+        width = photo.width
+
+
+    @pxt.query
+    def all_photos() -> pxt.Query:
+        return Photos.select(Photos.title, Photos.quantized)
+
+
+    api = FastAPIRouter(name='photos')
+    api.add_insert_route(
+        Photos,
+        path='/insert',
+        inputs=[Photos.title, Photos.photo],
+        outputs=[Photos.quantized, Photos.width],
+    )
+    api.add_query_route(path='/list', query=all_photos)
+    ```
+  </Step>
+  <Step title="Upload your project and start the service">
     ```bash
+    pxt db update pxt://org:main --add-config-entry -f
     pxt service update app.py pxt://org:main -f
     pxt service list pxt://org:main
     ```
 
-    The second command prints the service's URL and its routes.
+    `pxt db update` uploads your project, because Cloud needs your code to run the endpoints. The first time takes about 5 minutes, while Cloud builds an environment for it. `pxt service update` starts the service, and `pxt service list` prints its URL.
   </Step>
   <Step title="Call the API">
     Create an API key:
@@ -136,7 +161,7 @@ api.add_query_route(path='/list', query=all_photos)
     pxt service stop pxt://org:main/photos
     ```
 
-    Your table and its photos stay. To start the service again, run `pxt service update` as before.
+    This stops only the endpoints. Your hosted table and its photos stay.
   </Step>
 </Steps>
 
