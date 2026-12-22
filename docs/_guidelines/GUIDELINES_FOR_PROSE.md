@@ -74,8 +74,9 @@ the same PR. On these pages:
   is the wrong tool.
 - The subject can be "you", "we" or Pixeltable, and a step can give its reason ("run them in that order, since a
   service needs its tables to exist") instead of a negation pair.
-- The Quickstart may show one change loop after the first POST: `pxt schema diff`, `pxt schema update`,
-  `pxt service update`, then `pxt recompute`.
+- The Quickstart has the same structure as the pages in `quickstarts/`. Its app and Cloud commands match the quickstart
+  in the Cloud dashboard. It runs locally by default, with a Cloud tab on each command that differs, and ends with
+  cards for what to build next. Changing a column and recomputing it belongs in How it works.
 - What reruns, how failures are stored and how versions work live in How it works. The README keeps a short list,
   and the other pages link there.
 

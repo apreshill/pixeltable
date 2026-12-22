@@ -4,7 +4,7 @@ sidebarTitle: 'Pixeltable Cloud'
 description: 'Run the same application file against a hosted database'
 ---
 
-The [Quickstart](/overview/quick-start) runs `app.py` locally. Here, the same application file creates tables and starts HTTP on a hosted database. A `pxt login` session is enough for the first deployment, or, with no account, a `pxt new` trial ([Trial databases](/platform/cli#trial-databases)). You do not need an API key.
+The Cloud tabs in the [Quickstart](/overview/quick-start) are the shortest way to a hosted app. This page covers each step in more detail, with the example app that `pxt service example` writes. A `pxt login` session is enough for the first deployment, or, with no account, a `pxt new` trial ([Trial databases](/platform/cli#trial-databases)). You do not need an API key.
 
 ## First deployment
 
@@ -53,7 +53,7 @@ The [Quickstart](/overview/quick-start) runs `app.py` locally. Here, the same ap
 
     In a notebook, `!cd` does not carry over to the next command. Use `%cd cloud-app` instead, so that `pxt init` makes that directory the project root.
 
-    `pxt service example` writes a working `app.py` with a `Docs` table and an `ingest` HTTP service, overwriting `app.py` if it already exists. If you already completed the Quickstart, use that `app.py` instead.
+    `pxt service example` writes a working `app.py` with a `Docs` table and an `ingest` HTTP service, overwriting `app.py` if it already exists.
 
     Point the project at your `main` database. Replace `org` with your organization name:
 
