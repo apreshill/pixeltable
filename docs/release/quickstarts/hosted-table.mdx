@@ -32,7 +32,9 @@ pxt org list
 
 Replace `org` with that name everywhere you see `pxt://org:main` on this page. If the list is empty, create an organization with `pxt org create NAME`.
 
-## Set up the table
+## Store photos in a hosted table
+
+You'll create a table for photos and add two. Pixeltable computes an 8-color version of each one, and anyone with access to your database can then use the photos and the results from Python.
 
 <Steps>
   <Step title="Declare the table">
@@ -92,9 +94,9 @@ You now have a hosted table. To use it from other Python code, call `pxt.get_tab
   This table uses only functions that come with Pixeltable. If your columns call your own Python functions, run `pxt db update pxt://org:main --add-config-entry` before `pxt schema update`, so Cloud has your code.
 </Note>
 
-## Optional: add API endpoints
+## Optional: let apps use the table over HTTP
 
-Add endpoints when something other than Python needs your table, such as a web app. Cloud runs them as a service with a public URL, protected by an API key.
+Add API endpoints when something other than Python needs your table, such as a web app. Cloud runs them as a service with a public URL, protected by an API key.
 
 <Steps>
   <Step title="Declare the endpoints">
