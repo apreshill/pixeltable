@@ -5,6 +5,31 @@ description: 'Declare a table with computed columns and serve it through API end
 
 {/* The code and Cloud commands match the quickstart in the Cloud dashboard (pixeltable-cloud, dashboard-quick-start.ts). Keep them the same. */}
 
+The quickstarts in this section follow the same four steps:
+
+<ol className="not-prose list-none grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 my-6 rounded-2xl border border-gray-200 dark:border-gray-800">
+  <li className="p-0 m-0">
+    <div className="flex items-center gap-3"><span className="flex shrink-0 items-center justify-center w-7 h-7 rounded-full text-sm font-semibold bg-gray-700 text-white dark:bg-gray-200 dark:text-gray-900">1</span><span className="hidden sm:block flex-1 h-px bg-gray-300 dark:bg-gray-700"></span></div>
+    <div className="mt-3 font-semibold text-gray-900 dark:text-gray-100">Install</div>
+    <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">No account needed to run locally</div>
+  </li>
+  <li className="p-0 m-0">
+    <div className="flex items-center gap-3"><span className="flex shrink-0 items-center justify-center w-7 h-7 rounded-full text-sm font-semibold bg-gray-700 text-white dark:bg-gray-200 dark:text-gray-900">2</span><span className="hidden sm:block flex-1 h-px bg-gray-300 dark:bg-gray-700"></span></div>
+    <div className="mt-3 font-semibold text-gray-900 dark:text-gray-100">Write</div>
+    <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">Tables and model calls, in Python</div>
+  </li>
+  <li className="p-0 m-0">
+    <div className="flex items-center gap-3"><span className="flex shrink-0 items-center justify-center w-7 h-7 rounded-full text-sm font-semibold bg-gray-700 text-white dark:bg-gray-200 dark:text-gray-900">3</span><span className="hidden sm:block flex-1 h-px bg-gray-300 dark:bg-gray-700"></span></div>
+    <div className="mt-3 font-semibold text-gray-900 dark:text-gray-100">Create</div>
+    <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">Tables and services, from the CLI</div>
+  </li>
+  <li className="p-0 m-0">
+    <div className="flex items-center gap-3"><span className="flex shrink-0 items-center justify-center w-7 h-7 rounded-full text-sm font-semibold bg-gray-700 text-white dark:bg-gray-200 dark:text-gray-900">4</span></div>
+    <div className="mt-3 font-semibold text-gray-900 dark:text-gray-100">Use</div>
+    <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">Insert data, search it, or train on it</div>
+  </li>
+</ol>
+
 In this quickstart, you build a small photo backend: an HTTP API that your own app can call to store a photo and get back an 8-color version of it. It has no user interface, so here you call it from Python and with `curl`. The table, media transformations and API endpoints are in a single Python file. It runs locally, and the Cloud tabs run the same code as a hosted service.
 
 Using a coding agent? [Install the Pixeltable skill](/overview/building-pixeltable-with-llms) first.
