@@ -3,30 +3,54 @@ title: 'Index an image collection'
 description: "Upload images and search them with text queries, including queries for small details."
 ---
 
-You'll write one Python file, `image_app.py`, that captions images with BLIP, indexes the images and their tiles with CLIP, and serves upload and search over HTTP. Both models run locally, so you need no API key. You need Python 3.11 or later.
+{/* The starter code is copied from docs/readme-examples/image_app.py. Keep them the same. */}
 
-In this quickstart, you'll:
+This quickstart builds an image search API in one Python file. You upload an image, and Pixeltable captions it, splits it into tiles, and indexes the image and its tiles. Searching the tiles finds details that are too small to match in the full image.
 
-- Create a table to store user images, caption them, and index them
-- Add a view on top of that table that splits each image into tiles and indexes them
-- Add a service with endpoints for image upload and search
-- Use the CLI to create physical tables in the db and start the service
+## Key concepts
 
-## Step 1: Caption and index images
+- **Table**: Stores your images, one per row.
+- **[Computed column](/tutorials/computed-columns)**: Filled in by Pixeltable when you insert a row. Here, that's the caption.
+- **[View](/platform/views)**: A table built from another table and kept in sync with it. Here, the view has a row per tile.
+- **[Embedding index](/platform/embedding-indexes)**: Lets you search a column by meaning instead of by exact words.
+- **[Service](/howto/deployment/serving)**: The HTTP API that Pixeltable runs from your Python file.
 
-We create a table `Images` with a computed column for BLIP captioning and an embedding index on the images:
-- When inserting a row into the `Images` table, you only pass in the image.
-- Pixeltable then runs the BLIP captioning model on it and stores the caption in the row.
-- It also computes the embedding vector for the image and updates the index.
+## Workflow
 
-```python
+Create the tables, start the service, upload an image, then search it. An upload returns right away, and Pixeltable captions and indexes the image in the background. You can search the image when that job finishes.
+
+## Prerequisites
+
+You need:
+
+- Python 3.11 or later
+- An image file
+
+BLIP and CLIP run on your machine, so you don't need an API key.
+
+Install Pixeltable and the packages the models need:
+
+```bash
+pip install -U 'pixeltable[serve]' torch transformers
+```
+
+## Starter code
+
+Copy this code into a file named `image_app.py`:
+
+```python image_app.py
 import pixeltable as pxt
 import pixeltable.functions as pxtf
+from fastapi import FastAPI
+from pixeltable.serving import FastAPIRouter
+
+# Step 1: Caption and index images
 
 # CLIP embeds text and images in one vector space, so a text query finds images
 clip_embed = pxtf.huggingface.clip.using(model_id='openai/clip-vit-base-patch32')
 
 TableModel = pxt.model_base()
+
 
 class Images(TableModel, name='images'):
     # an auto-generated id as primary key
@@ -40,17 +64,11 @@ class Images(TableModel, name='images'):
 
     # we're adding an embedding index on the 'image' column
     __indexes__ = [pxt.EmbeddingIndex(image, embedding=clip_embed)]
-```
 
-## Step 2: Index tiles
 
-We split each image into tiles via a materialized view and index the tiles; a materialized view is a table that's
-automatically kept in sync with its base table:
-- `Tiles` has one row per 512x512 tile of each image, with 64 pixels of overlap between tiles.
-- CLIP sees every image at 224x224 pixels, so a small object in a large photo disappears. In a tile, it stays visible.
-- Pixeltable doesn't store the tiles: it crops a tile from its image when a query needs one.
+# Step 2: Index tiles
 
-```python
+
 class Tiles(
     TableModel,
     name='tiles',
@@ -61,21 +79,11 @@ class Tiles(
     #   tile_box: pxt.Json
     iterator=pxtf.image.tile_iterator(Images.image, tile_size=(512, 512), overlap=(64, 64)),
 ):
-
     # we're adding an embedding index on the 'tile' column
     __indexes__ = [pxt.EmbeddingIndex(tile, embedding=clip_embed)]
-```
 
-## Step 3: Serve uploads and search
 
-We create a service with handlers for image uploads and text search:
-- `FastAPIRouter` creates the route `/images` to upload an image.
-- The `/search` route runs two similarity queries on the `Images` table and the `Tiles` view and merges the results
-  into one list.
-
-```python
-from fastapi import FastAPI
-from pixeltable.serving import FastAPIRouter
+# Step 3: Serve uploads and search
 
 api = FastAPIRouter()
 
@@ -85,14 +93,11 @@ api.add_insert_route(Images, path='/images', uploadfile_inputs=[Images.image], o
 app = FastAPI()
 app.include_router(api)
 
+
 # GET /search?query=... merges the 5 closest images and the 5 closest tiles, most similar first
 @app.get('/search')
 def search_text(query: str) -> list[dict]:
     i_sim = Images.image.similarity(string=query)
-    
-    # this query:
-    # - finds the 5 most similar rows with .order_by(i_sim, asc=False).limit(5)
-    # - returns Images.id and Images.caption
     images = Images.order_by(i_sim, asc=False).limit(5).select(Images.id, Images.caption, sim=i_sim).collect()
     t_sim = Tiles.tile.similarity(string=query)
     # Tiles.caption is the 'caption' column of the 'Images' base table
@@ -103,32 +108,60 @@ def search_text(query: str) -> list[dict]:
     return sorted(list(images) + list(tiles), key=lambda row: row['sim'], reverse=True)
 ```
 
-## Step 4: Create the table structures and start the service
+## Run it
 
-We use the Pixeltable CLI to create the tables and start the local service, from the single source file with the code
-above (which you can find [here](https://github.com/pixeltable/pixeltable/blob/main/docs/readme-examples/image_app.py)):
-- `pxt schema update` creates the physical tables/views in the database, along with the index structures.
-- `pxt service update` starts the service
+<Steps>
+  <Step title="Create the tables">
+    From the folder with `image_app.py`, run:
 
-You need Python 3.11 or later. BLIP and CLIP run locally, so there's no API key to set. From the folder with
-`image_app.py`, run:
+    ```bash
+    pxt init
+    pxt schema update image_app.py image_app
+    ```
 
-```bash
-pip install -U 'pixeltable[serve]' torch transformers
-pxt init                                    # makes this folder a project
-pxt schema update image_app.py image_app    # creates the table, the view, and their indexes
-```
+    `pxt init` makes the folder a project. `pxt schema update` creates the table, the view, and their indexes.
+  </Step>
+  <Step title="Start the service">
+    ```bash
+    pxt service update image_app.py image_app
+    ```
 
-Then start the service. Replace `PORT` with the printed port and `photo.jpg` with your image:
+    The command prints the service's URL. In the next two steps, replace `PORT` with the port in that URL.
+  </Step>
+  <Step title="Upload an image">
+    Replace `photo.jpg` with your file:
 
-```bash
-pxt service update image_app.py image_app    # starts the service and prints its URL
-curl -F image=@photo.jpg http://127.0.0.1:PORT/images
-# {"id": "...", "job_url": "http://127.0.0.1:PORT/_pxt/jobs/..."}
-curl 'http://127.0.0.1:PORT/search?query=bicycle'
-# [{"id": "...", "caption": "...", "sim": ...}, ...]
-```
+    ```bash
+    curl -F image=@photo.jpg http://127.0.0.1:PORT/images
+    # {"id": "...", "job_url": "http://127.0.0.1:PORT/_pxt/jobs/..."}
+    ```
 
-The upload returns before Pixeltable has captioned the image and indexed its tiles. Run `curl` on the `job_url` to see the job's status.
+    The upload returns before Pixeltable has captioned the image and indexed its tiles. To check on it, run `curl` on the `job_url`.
+  </Step>
+  <Step title="Search">
+    ```bash
+    curl 'http://127.0.0.1:PORT/search?query=bicycle'
+    # [{"id": "...", "caption": "...", "sim": ...}, ...]
+    ```
+  </Step>
+</Steps>
 
-Complete source file: [image_app.py](https://github.com/pixeltable/pixeltable/blob/main/docs/readme-examples/image_app.py)
+## Code explanation
+
+<Steps>
+  <Step title="Caption and index images">
+    When you insert an image, you pass in only the file. Pixeltable runs the BLIP captioning model on it, stores the caption in the row, and adds the image to the embedding index.
+
+    CLIP puts text and images in the same vector space, so a text query can find images.
+  </Step>
+  <Step title="Index tiles">
+    `Tiles` has one row per 512x512 tile of each image, with 64 pixels of overlap between tiles. CLIP sees every image at 224x224 pixels, so a small object in a large photo disappears. In a tile, it stays visible.
+
+    Pixeltable doesn't store the tiles. It crops a tile from its image when a query needs one.
+  </Step>
+  <Step title="Serve uploads and search">
+    `FastAPIRouter` is a FastAPI `APIRouter` that creates routes from your tables and queries. Here it creates `/images`, which accepts an upload.
+
+    `/search` is an ordinary FastAPI handler. It finds the 5 closest images and the 5 closest tiles, and merges them into one list with the most similar first.
+  </Step>
+</Steps>

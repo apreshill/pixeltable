@@ -65,9 +65,10 @@ Everyone else is a pointer, not a second copy.
 (`overview/how-it-works.mdx`) are written for a developer deciding whether to try Pixeltable. The docs Overview
 (`overview/pixeltable.mdx`) is a port of the README, with the same sections and wording, except that its "Why use
 Pixeltable" sections are nested under their use case with shorter headings, and it leaves out the README's closing
-sections (community, contributing, license). The README's example walkthroughs are separate pages in `quickstarts/`,
-with the same steps and code, and the Overview links to them. Change the README and its docs counterpart in the same
-PR. On these pages:
+sections (community, contributing, license). The README's examples are separate pages in `quickstarts/`, and the
+Overview links to them. Each one goes from key concepts, workflow and prerequisites to the complete file from
+`docs/readme-examples/`, then how to run it, then what the code does. Change the README and its docs counterpart in
+the same PR. On these pages:
 
 - The README and Why Pixeltable may say why: what the stack looked like before, why we built it, and when Pixeltable
   is the wrong tool.

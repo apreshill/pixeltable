@@ -3,31 +3,52 @@ title: 'Index a PDF library'
 description: "Upload PDFs and search them with text queries that match both the sentences and the page images."
 ---
 
-You'll write one Python file, `pdf_app.py`, that splits PDFs into sentences and page images, indexes both with CLIP, and serves upload and search over HTTP. CLIP runs locally, so you need no API key. You need Python 3.11 or later.
+{/* The starter code is copied from docs/readme-examples/pdf_app.py. Keep them the same. */}
 
-In this quickstart, you'll:
+This quickstart builds a PDF search API in one Python file. You upload a PDF, and Pixeltable splits it into sentences and page images and indexes both. A text query then finds matching text, and pages that match by how they look.
 
-- Create a table to store user documents, with views on top of it for a) sentence splitting and indexing and b) page
-  rendering and indexing
-- Add a service with endpoints for document upload and search
-- Use the CLI to create physical tables in the db and start the service
+## Key concepts
 
-## Step 1: Split PDFs into sentences and pages
+- **Table**: Stores your PDFs, one per row.
+- **[View](/platform/views)**: A table built from another table and kept in sync with it. Here, one view has a row per sentence and another has a row per page.
+- **[Embedding index](/platform/embedding-indexes)**: Lets you search a column by meaning instead of by exact words.
+- **[Service](/howto/deployment/serving)**: The HTTP API that Pixeltable runs from your Python file.
 
-We create a table `Documents` and two materialized views on top of it, for sentence splitting and page rendering;
-materialized views are tables that are automatically kept in sync with their base table:
-- When inserting a row into the `Documents` table, you only pass in the PDF.
-- `Chunks` has one row per sentence, with its page number
-- `Pages` has one row per page, rendered as an image
-- Pixeltable keeps both views and their embedding indexes in sync with the `Documents` table.
-- `pxt.Document` columns also accept HTML, Markdown, Office, and text files. This example accepts only PDFs, because
-  `document_splitter()` renders page images only for PDFs: any other format fails the insert.
+## Workflow
 
-```python
+Create the tables, start the service, upload a PDF, then search it. An upload returns right away, and Pixeltable splits and indexes the PDF in the background. You can search the PDF when that job finishes.
+
+## Prerequisites
+
+You need:
+
+- Python 3.11 or later
+- A PDF file. Other document formats fail in this example, because Pixeltable renders page images only for PDFs.
+
+CLIP runs on your machine, so you don't need an API key.
+
+Install Pixeltable, the packages CLIP needs, and the spaCy model that splits text into sentences:
+
+```bash
+pip install -U 'pixeltable[serve]' torch transformers spacy
+python -m spacy download en_core_web_sm
+```
+
+## Starter code
+
+Copy this code into a file named `pdf_app.py`:
+
+```python pdf_app.py
 import pixeltable as pxt
 import pixeltable.functions as pxtf
+from fastapi import FastAPI
+from pixeltable.serving import FastAPIRouter
 
 TableModel = pxt.model_base()
+
+
+# Step 1: Split PDFs into sentences and pages
+
 
 class Documents(TableModel, name='documents'):
     # an auto-generated id as primary key
@@ -40,6 +61,7 @@ class Documents(TableModel, name='documents'):
 # CLIP embeds text and images in one vector space, so a text query finds pages too
 clip_embed = pxtf.huggingface.clip.using(model_id='openai/clip-vit-base-patch32')
 
+
 class Chunks(
     TableModel,
     name='chunks',
@@ -50,7 +72,6 @@ class Chunks(
     # we want to split on sentences because CLIP reads only the first 77 tokens of a text
     iterator=pxtf.document.document_splitter(Documents.doc, separators='page,sentence', metadata='page'),
 ):
-
     # we're adding an embedding index on the 'text' column
     __indexes__ = [pxt.EmbeddingIndex(text, embedding=clip_embed)]
 
@@ -64,21 +85,11 @@ class Pages(
     #   page: pxt.Int | None
     iterator=pxtf.document.document_splitter(Documents.doc, separators='page', elements=['image'], metadata='page'),
 ):
-
     # we're adding an embedding index on the 'image' column
     __indexes__ = [pxt.EmbeddingIndex(image, embedding=clip_embed)]
-```
 
-## Step 2: Serve uploads and search
 
-We create a service with handlers for PDF uploads and text search:
-- `FastAPIRouter` creates the route `/documents` to upload a PDF.
-- The `/search` route runs two similarity queries on the `Chunks` and `Pages` views and returns a combined result. Page
-  numbers in the result start at 0.
-
-```python
-from fastapi import FastAPI
-from pixeltable.serving import FastAPIRouter
+# Step 2: Serve uploads and search
 
 api = FastAPIRouter()
 
@@ -90,49 +101,68 @@ api.add_insert_route(
 app = FastAPI()
 app.include_router(api)
 
+
 # GET /search?query=... returns the 5 closest sentences and the 5 closest pages
 @app.get('/search')
 def search_text(query: str) -> dict[str, list[dict]]:
     c_sim = Chunks.text.similarity(string=query)
-    
-    # this query:
-    # - finds the 5 most similar rows with .order_by(c_sim, asc=False).limit(5)
-    # - returns Chunks.id, which is the 'id' column of the Documents table (the base of Chunks)
+    # this query returns Chunks.id, which is the 'id' column of the Documents table (the base of Chunks)
     sentences = Chunks.order_by(c_sim, asc=False).limit(5).select(Chunks.id, Chunks.page, sim=c_sim).collect()
-    
     p_sim = Pages.image.similarity(string=query)
     pages = Pages.order_by(p_sim, asc=False).limit(5).select(Pages.id, Pages.page, sim=p_sim).collect()
     # CLIP scores text against text higher than text against images: a merged list would rank all sentences first
     return {'sentences': list(sentences), 'pages': list(pages)}
 ```
 
-## Step 3: Create the table structures and start the service
+## Run it
 
-We use the Pixeltable CLI to create the tables and start the local service, from the single source file with the code
-above (which you can find [here](https://github.com/pixeltable/pixeltable/blob/main/docs/readme-examples/pdf_app.py)):
-- `pxt schema update` creates the physical tables/views in the database, along with the index structures.
-- `pxt service update` starts the service
+<Steps>
+  <Step title="Create the tables">
+    From the folder with `pdf_app.py`, run:
 
-You need Python 3.11 or later. CLIP runs locally, so there's no API key to set. From the folder with `pdf_app.py`,
-run:
+    ```bash
+    pxt init
+    pxt schema update pdf_app.py pdf_app
+    ```
 
-```bash
-pip install -U 'pixeltable[serve]' torch transformers spacy
-python -m spacy download en_core_web_sm     # document_splitter() splits sentences with this model
-pxt init                                    # makes this folder a project
-pxt schema update pdf_app.py pdf_app        # creates the table, the two views, and their indexes
-```
+    `pxt init` makes the folder a project. `pxt schema update` creates the table, the two views, and their indexes.
+  </Step>
+  <Step title="Start the service">
+    ```bash
+    pxt service update pdf_app.py pdf_app
+    ```
 
-Then start the service. Replace `PORT` with the printed port and `report.pdf` with your PDF:
+    The command prints the service's URL. In the next two steps, replace `PORT` with the port in that URL.
+  </Step>
+  <Step title="Upload a PDF">
+    Replace `report.pdf` with your file:
 
-```bash
-pxt service update pdf_app.py pdf_app    # starts the service and prints its URL
-curl -F doc=@report.pdf http://127.0.0.1:PORT/documents
-# {"id": "...", "job_url": "http://127.0.0.1:PORT/_pxt/jobs/..."}
-curl 'http://127.0.0.1:PORT/search?query=revenue'
-# {"sentences": [{"id": "...", "page": ..., "sim": ...}, ...], "pages": [{"id": "...", "page": ..., "sim": ...}, ...]}
-```
+    ```bash
+    curl -F doc=@report.pdf http://127.0.0.1:PORT/documents
+    # {"id": "...", "job_url": "http://127.0.0.1:PORT/_pxt/jobs/..."}
+    ```
 
-The upload returns before Pixeltable has split and indexed the PDF. Run `curl` on the `job_url` to see the job's status.
+    The upload returns before Pixeltable has split and indexed the PDF. To check on it, run `curl` on the `job_url`.
+  </Step>
+  <Step title="Search">
+    ```bash
+    curl 'http://127.0.0.1:PORT/search?query=revenue'
+    # {"sentences": [{"id": "...", "page": ..., "sim": ...}, ...], "pages": [{"id": "...", "page": ..., "sim": ...}, ...]}
+    ```
+  </Step>
+</Steps>
 
-Complete source file: [pdf_app.py](https://github.com/pixeltable/pixeltable/blob/main/docs/readme-examples/pdf_app.py)
+## Code explanation
+
+<Steps>
+  <Step title="Split PDFs into sentences and pages">
+    When you insert a PDF, you pass in only the file. `Chunks` has one row per sentence, with its page number, and `Pages` has one row per page, rendered as an image. Pixeltable keeps both views and their embedding indexes in sync with the `Documents` table.
+
+    CLIP puts text and images in the same vector space, so one text query can search both views.
+  </Step>
+  <Step title="Serve uploads and search">
+    `FastAPIRouter` is a FastAPI `APIRouter` that creates routes from your tables and queries. Here it creates `/documents`, which accepts an upload.
+
+    `/search` is an ordinary FastAPI handler. It finds the 5 closest sentences and the 5 closest pages, and returns them with the `id` of the PDF they came from. Page numbers start at 0.
+  </Step>
+</Steps>
