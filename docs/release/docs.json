@@ -26,7 +26,17 @@
             "group": "Getting started",
             "pages": [
               "overview/pixeltable",
-              "overview/quick-start",
+              {
+                "group": "Quickstarts",
+                "expanded": true,
+                "pages": [
+                  "overview/quick-start",
+                  "quickstarts/index-videos",
+                  "quickstarts/index-pdfs",
+                  "quickstarts/index-images",
+                  "quickstarts/pytorch-dataset"
+                ]
+              },
               {
                 "group": "Build with coding agents",
                 "expanded": true,
