@@ -3,43 +3,20 @@ title: 'Quickstarts'
 description: 'Build a working backend that stores your data, computes results for every new row, and serves them to your app, all from one Python file.'
 ---
 
-<ol className="not-prose list-none grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 my-6 rounded-2xl border border-gray-200 dark:border-gray-800">
-  <li className="p-0 m-0">
-    <div className="flex items-center gap-3"><span className="flex shrink-0 items-center justify-center w-7 h-7 rounded-full text-sm font-semibold bg-gray-700 text-white dark:bg-gray-200 dark:text-gray-900">1</span><span className="hidden sm:block flex-1 h-px bg-gray-300 dark:bg-gray-700"></span></div>
-    <div className="mt-3 font-semibold text-gray-900 dark:text-gray-100">Install</div>
-    <div className="mt-1 text-sm text-gray-600 dark:text-gray-400"><code>pip install pixeltable</code></div>
-  </li>
-  <li className="p-0 m-0">
-    <div className="flex items-center gap-3"><span className="flex shrink-0 items-center justify-center w-7 h-7 rounded-full text-sm font-semibold bg-gray-700 text-white dark:bg-gray-200 dark:text-gray-900">2</span><span className="hidden sm:block flex-1 h-px bg-gray-300 dark:bg-gray-700"></span></div>
-    <div className="mt-3 font-semibold text-gray-900 dark:text-gray-100">Write</div>
-    <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">Tables, computed columns and endpoints, in Python</div>
-  </li>
-  <li className="p-0 m-0">
-    <div className="flex items-center gap-3"><span className="flex shrink-0 items-center justify-center w-7 h-7 rounded-full text-sm font-semibold bg-gray-700 text-white dark:bg-gray-200 dark:text-gray-900">3</span><span className="hidden sm:block flex-1 h-px bg-gray-300 dark:bg-gray-700"></span></div>
-    <div className="mt-3 font-semibold text-gray-900 dark:text-gray-100">Create</div>
-    <div className="mt-1 text-sm text-gray-600 dark:text-gray-400"><code>pxt schema update</code></div>
-  </li>
-  <li className="p-0 m-0">
-    <div className="flex items-center gap-3"><span className="flex shrink-0 items-center justify-center w-7 h-7 rounded-full text-sm font-semibold bg-gray-700 text-white dark:bg-gray-200 dark:text-gray-900">4</span></div>
-    <div className="mt-3 font-semibold text-gray-900 dark:text-gray-100">Use</div>
-    <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">From Python or over HTTP</div>
-  </li>
-</ol>
-
 Everything except the hosted table runs on your machine, including the models. You need Python 3.11 or later, and no account or API key.
 
 <CardGroup cols={2}>
   <Card title="Build an image API" icon="bolt" href="/quickstarts/image-api">
-    Process every photo your app uploads, and keep the results ready to query.
+    Give your app a processed version of every photo its users upload.
   </Card>
   <Card title="Index a video database" icon="video" href="/quickstarts/index-videos">
-    Find videos by what people say or what's on screen. Uses Whisper and CLIP.
+    Let your users search videos by what people say or what's on screen. Uses Whisper and CLIP.
   </Card>
   <Card title="Index a PDF library" icon="file-pdf" href="/quickstarts/index-pdfs">
-    Find pages by their text or by what they look like. Uses CLIP.
+    Let your users search PDFs and land on the right page. Uses CLIP.
   </Card>
   <Card title="Index an image collection" icon="image" href="/quickstarts/index-images">
-    Find small details in large photos with a text query. Uses BLIP and CLIP.
+    Let your users search images, down to small details in large photos. Uses BLIP and CLIP.
   </Card>
   <Card title="Create a PyTorch dataset" icon="database" href="/quickstarts/pytorch-dataset">
     Train on only your best images, and change the cutoff without scoring them again. Uses ResNet.

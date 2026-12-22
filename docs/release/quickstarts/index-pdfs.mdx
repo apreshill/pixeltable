@@ -1,11 +1,11 @@
 ---
 title: 'Index a PDF library'
-description: "Find pages by their text or by what they look like."
+description: "Let your users search PDFs and land on the right page."
 ---
 
 {/* The starter code is copied from docs/readme-examples/pdf_app.py. Keep them the same, except for single blank lines here. */}
 
-This quickstart builds a local HTTP API that searches PDFs by their sentences and by how their pages look. You'll upload a stock report and a research paper, then find the right pages in each one. Your own app can call the same API.
+Add document search to your app. A user who types "quarterly earnings" gets the pages of a stock report that cover it, not just the file. This is the backend for that search, with an API your app can call.
 
 ## Prerequisites
 
@@ -20,7 +20,7 @@ python -m spacy download en_core_web_sm
 
 ## Starter code
 
-Copy this code into a file named `pdf_app.py`. It's the whole backend: a table of PDFs, [materialized views](/platform/views) of the sentences and pages, [embedding indexes](/platform/embedding-indexes) to search them, and the [API endpoints](/howto/deployment/serving).
+Copy this code into a file named `pdf_app.py`. It's the whole backend. [Materialized views](/platform/views) keep each PDF's sentences and pages in sync with it, [embedding indexes](/platform/embedding-indexes) make them searchable, and [API endpoints](/howto/deployment/serving) connect it to your app.
 
 ```python pdf_app.py
 import pixeltable as pxt

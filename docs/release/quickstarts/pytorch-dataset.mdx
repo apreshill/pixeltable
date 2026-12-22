@@ -5,7 +5,7 @@ description: "Train on only your best images, and change the cutoff without scor
 
 {/* This is a complete version of the README example (docs/readme-examples/photos.py): it downloads its own photos and uses a pretrained model instead of the reader's. */}
 
-This quickstart scores 200 labeled photos with a PyTorch model, then trains a classifier on only the good ones. The scores are stored with the photos, so you can change the cutoff without scoring them again.
+Blurry and ambiguous photos make a classifier worse. Score every photo once, then train on the good ones. The scores stay with the photos, so trying a stricter cutoff is a one-line change.
 
 ## Prerequisites
 
@@ -19,7 +19,7 @@ pip install -U pixeltable torch torchvision
 
 ## Starter code
 
-In `photos.py`, you declare a table of labeled photos and a [computed column](/tutorials/computed-columns) that scores each one with your model, through a [user-defined function](/platform/udfs-in-pixeltable).
+Every photo you add gets a quality score from your model. The score is a [computed column](/tutorials/computed-columns), and the model runs in a [user-defined function](/platform/udfs-in-pixeltable).
 
 Copy each block into a file with the name shown, all in one folder.
 

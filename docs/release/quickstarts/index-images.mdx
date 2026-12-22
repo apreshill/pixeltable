@@ -1,11 +1,11 @@
 ---
 title: 'Index an image collection'
-description: "Find small details in large photos with a text query."
+description: "Let your users search images, down to small details in large photos."
 ---
 
 {/* The starter code is copied from docs/readme-examples/image_app.py. Keep them the same, except for single blank lines here. */}
 
-This quickstart builds a local HTTP API that searches images with text, and finds small details in large photos. You'll upload two aerial photos, then search for "airplane" and get the parts of the photo where the planes are. Your own app can call the same API.
+Add image search to your app. A user who types "airplane" gets an aerial photo of an airfield and the part of it where the planes are, even though each plane is tiny. This is the backend for that search, with an API your app can call.
 
 ## Prerequisites
 
@@ -19,7 +19,7 @@ pip install -U 'pixeltable[serve]' torch transformers
 
 ## Starter code
 
-Copy this code into a file named `image_app.py`. It's the whole backend: a table of images, a [computed column](/tutorials/computed-columns) for the caption, a [materialized view](/platform/views) of image tiles, [embedding indexes](/platform/embedding-indexes) to search the images and tiles, and the [API endpoints](/howto/deployment/serving).
+Copy this code into a file named `image_app.py`. It's the whole backend. A [computed column](/tutorials/computed-columns) captions each image, a [materialized view](/platform/views) keeps its tiles in sync with it, [embedding indexes](/platform/embedding-indexes) make both searchable, and [API endpoints](/howto/deployment/serving) connect it to your app.
 
 ```python image_app.py
 import pixeltable as pxt

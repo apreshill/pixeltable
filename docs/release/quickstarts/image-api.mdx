@@ -1,11 +1,11 @@
 ---
 title: 'Build an image API'
-description: 'Process every photo your app uploads, and keep the results ready to query.'
+description: "Give your app a processed version of every photo its users upload."
 ---
 
 {/* The code matches quickstarts/hosted-table.mdx and the quickstart in the Cloud dashboard (pixeltable-cloud, dashboard-quick-start.ts). Keep them the same. */}
 
-This quickstart builds the backend for a photo app: a local HTTP API that stores each photo you send and returns an 8-color version of it. You declare the 8-color version as a computed column, and Pixeltable computes it for every photo. A computed column can also call an AI model, as in the [video search quickstart](/quickstarts/index-videos).
+When users upload photos, your app needs more than the original: a thumbnail, a caption, a cleaned-up version. This backend makes it for every photo as it arrives and returns it to your app. The example makes an 8-color version. Yours could use any image function or AI model.
 
 ## Prerequisites
 
@@ -41,7 +41,7 @@ Make a project folder and install Pixeltable:
 
 ## Starter code
 
-Copy this code into a file named `app.py` in `my-app`. It's the whole backend: a table of photos, two [computed columns](/tutorials/computed-columns), a [query](/tutorials/queries-and-expressions) that lists the photos, and the [API endpoints](/howto/deployment/serving).
+Copy this code into a file named `app.py` in `my-app`. It's the whole backend. [Computed columns](/tutorials/computed-columns) process every photo you add, a [query](/tutorials/queries-and-expressions) gets the results back, and [API endpoints](/howto/deployment/serving) connect both to your app.
 
 ```python app.py
 import pixeltable as pxt

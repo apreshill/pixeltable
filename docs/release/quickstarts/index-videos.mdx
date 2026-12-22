@@ -1,11 +1,11 @@
 ---
 title: 'Index a video database'
-description: "Find videos by what people say or what's on screen."
+description: "Let your users search videos by what people say or what's on screen."
 ---
 
 {/* The starter code is copied from docs/readme-examples/video_app.py. Keep them the same, except for single blank lines here. */}
 
-This quickstart builds a local HTTP API that searches videos by what people say and what the frames show. You'll upload two sample videos, then find the street scene by searching for "traffic" and the interview by searching for "happy memories". Your own app can call the same API.
+Add video search to your app. A user who types "traffic" gets a street scene, even though no one in it speaks. A user who types "happy memories" gets the interview where someone talks about them. This is the backend for that search, with an API your app can call.
 
 ## Prerequisites
 
@@ -25,7 +25,7 @@ python -m spacy download en_core_web_sm
 
 ## Starter code
 
-Copy this code into a file named `video_app.py`. It's the whole backend: a table of videos, [computed columns](/tutorials/computed-columns) for the audio and transcript, [materialized views](/platform/views) of the sentences and frames, [embedding indexes](/platform/embedding-indexes) to search them, and the [API endpoints](/howto/deployment/serving).
+Copy this code into a file named `video_app.py`. It's the whole backend. [Computed columns](/tutorials/computed-columns) transcribe each video, [materialized views](/platform/views) keep its sentences and frames in sync with it, [embedding indexes](/platform/embedding-indexes) make them searchable, and [API endpoints](/howto/deployment/serving) connect it to your app.
 
 ```python video_app.py
 import pixeltable as pxt
