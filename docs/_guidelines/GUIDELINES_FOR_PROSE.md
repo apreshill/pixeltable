@@ -66,7 +66,7 @@ Everyone else is a pointer, not a second copy.
 (`overview/pixeltable.mdx`) is a port of the README, with the same sections and wording, except that its "Why use
 Pixeltable" sections are nested under their use case with shorter headings, and it leaves out the README's closing
 sections (community, contributing, license). The README's examples are separate pages in `quickstarts/`, and the
-Overview links to them. Each one goes from key concepts, workflow and prerequisites to the complete file from
+Overview links to them. Each one goes from key concepts and prerequisites to the complete file from
 `docs/readme-examples/`, then how to run it, then what the code does. Change the README and its docs counterpart in
 the same PR. On these pages:
 
@@ -74,9 +74,11 @@ the same PR. On these pages:
   is the wrong tool.
 - The subject can be "you", "we" or Pixeltable, and a step can give its reason ("run them in that order, since a
   service needs its tables to exist") instead of a negation pair.
-- Readers of the quickstarts have never used Pixeltable. The intro says what they get, "Workflow" follows their data
-  through each step, and "Run it" explains setup. Say what happens, not what the reader avoids, and say what a model
-  does the first time you name it.
+- Readers of the quickstarts have never used Pixeltable. Use the README's words: backends, tables, computed columns,
+  materialized views, API endpoints. "Key concepts" explains each one with that page's own tables, and says what a model
+  does the first time it's named. Don't describe Pixeltable as running data through steps or a pipeline.
+  "You" is the developer building the backend. Say what they're building (an HTTP API with no user interface) and that
+  their own app calls it.
 - The Quickstart has the same structure as the pages in `quickstarts/`. Its app and Cloud commands match the quickstart
   in the Cloud dashboard. It runs locally by default, with a Cloud tab on each command that differs, and ends with
   cards for what to build next. Changing a column and recomputing it belongs in How it works.

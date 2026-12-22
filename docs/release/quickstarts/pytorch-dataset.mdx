@@ -5,23 +5,16 @@ description: "Score a collection of labeled photos with your own PyTorch model a
 
 {/* The starter code is copied from docs/readme-examples/photos.py, docs/readme-examples/load_photos.py, docs/readme-examples/train_classifier.py. Keep them the same. */}
 
-This quickstart turns a CSV file of labeled photos into a PyTorch dataset that has only the photos your own model scored well.
+In this quickstart, you score a collection of labeled photos with your own PyTorch model, then train a classifier on the best ones. Pixeltable stores each photo, its label and its score together in one table.
 
 ## Key concepts
 
-- **Table**: Stores your photos and their labels, one photo per row.
-- **[User-defined function (UDF)](/platform/udfs-in-pixeltable)**: A Python function you can use in a table. Here, it runs your model.
-- **[Computed column](/tutorials/computed-columns)**: Filled in by Pixeltable when you insert a row. Here, that's the score.
-- **[Query](/tutorials/queries-and-expressions)**: Selects rows and columns from a table. Here, you export one as a PyTorch dataset.
+You declare the table in `photos.py`. When you load photos, Pixeltable scores each one and stores the score.
 
-## Workflow
-
-Your photos go through these steps on the way to training:
-
-1. **Load:** Each line of the CSV file becomes a row in a table, with a photo and its label.
-2. **Score:** Pixeltable runs your model on each photo and saves the score in the same row.
-3. **Select:** You pick the photos that scored above 0.8.
-4. **Train:** The selected photos become a PyTorch dataset, and you train an image classifier on it.
+- **Table**: `Photos` has one row per photo, with its label.
+- **[User-defined function (UDF)](/platform/udfs-in-pixeltable)**: Your own Python function, used in a table. `rate_quality()` runs your model.
+- **[Computed column](/tutorials/computed-columns)**: A media transformation or model call that Pixeltable runs for each row. `quality` is the score from `rate_quality()`.
+- **[Query](/tutorials/queries-and-expressions)**: Selects rows and columns from a table. `good_images` selects the photos that scored above 0.8, and you export it as a PyTorch dataset.
 
 ## Prerequisites
 
@@ -115,7 +108,7 @@ torch.save(net.state_dict(), 'classifier.pt')
     pxt schema update photos.py photos
     ```
 
-    `pxt init` makes the folder a project. `pxt schema update` creates the table, in a database that Pixeltable runs on your machine.
+    `pxt init` makes the folder a project. `pxt schema update` creates the table, in Pixeltable's own PostgreSQL database on your machine.
   </Step>
   <Step title="Load the photos">
     ```bash

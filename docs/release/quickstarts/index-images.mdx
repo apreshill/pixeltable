@@ -5,26 +5,17 @@ description: "Upload images and search them with text queries, including queries
 
 {/* The starter code is copied from docs/readme-examples/image_app.py. Keep them the same. */}
 
-This quickstart builds an image search API in one Python file. You search with a few words, and it finds matching images, even when the match is a small detail.
+In this quickstart, you build an image search backend: an HTTP API that your own app can call to upload images and search them with text queries, including queries for small details. It has no user interface, so here you call it with `curl`. The tables, model calls and API endpoints are in a single Python file.
 
 ## Key concepts
 
-- **Table**: Stores your images, one per row.
-- **[Computed column](/tutorials/computed-columns)**: Filled in by Pixeltable when you insert a row. Here, that's the caption.
-- **[View](/platform/views)**: A table built from another table and kept in sync with it. Here, the view has a row per tile.
-- **[Embedding index](/platform/embedding-indexes)**: Lets you search a column by meaning instead of by exact words.
-- **[Service](/howto/deployment/serving)**: The HTTP API that Pixeltable runs from your Python file.
+You declare all of these in `image_app.py`. When an image is uploaded, Pixeltable computes everything that depends on it and stores the results.
 
-## Workflow
-
-When you upload an image, Pixeltable runs it through these steps:
-
-1. **Store:** The image becomes a row in a table.
-2. **Caption:** BLIP, an image captioning model, writes a short description of it.
-3. **Split:** The image is cut into overlapping tiles, so small details can be found too.
-4. **Index:** CLIP, a model that can compare text with images, prepares the image and its tiles for search.
-
-A search compares your words with all the images and tiles, and returns the closest ones with their captions.
+- **Table**: `Images` has one row per uploaded image.
+- **[Computed column](/tutorials/computed-columns)**: A media transformation or model call that Pixeltable runs for each row. `caption` comes from BLIP, an image captioning model.
+- **[Materialized view](/platform/views)**: A table that's automatically kept in sync with its base table. `Tiles` has one row per tile of each image, so a search can find small details.
+- **[Embedding indexes](/platform/embedding-indexes)**: Let you search a column by meaning instead of by exact words. They use CLIP, a model that embeds text and images in one vector space, so a text query finds images and tiles.
+- **[Service](/howto/deployment/serving)**: The API endpoints, one to upload an image and one to search.
 
 ## Prerequisites
 
@@ -126,14 +117,14 @@ def search_text(query: str) -> list[dict]:
     pxt schema update image_app.py image_app
     ```
 
-    `pxt init` makes the folder a project. `pxt schema update` creates the table, the view, and their indexes, in a database that Pixeltable runs on your machine.
+    `pxt init` makes the folder a project. `pxt schema update` creates the table, the view, and their indexes, in Pixeltable's own PostgreSQL database on your machine.
   </Step>
   <Step title="Start the service">
     ```bash
     pxt service update image_app.py image_app
     ```
 
-    This starts a web server on your machine and prints its URL. In the next two steps, replace `PORT` with the port in that URL.
+    This starts the service on your machine and prints its URL. In the next two steps, replace `PORT` with the port in that URL.
   </Step>
   <Step title="Upload an image">
     Replace `photo.jpg` with your file:

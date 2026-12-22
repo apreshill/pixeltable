@@ -5,24 +5,16 @@ description: "Upload PDFs and search them with text queries that match both the 
 
 {/* The starter code is copied from docs/readme-examples/pdf_app.py. Keep them the same. */}
 
-This quickstart builds a PDF search API in one Python file. You search with a few words, and it finds matching sentences, and pages with matching pictures or charts.
+In this quickstart, you build a PDF search backend: an HTTP API that your own app can call to upload PDFs and search them with text queries, which match both the sentences and the page images. It has no user interface, so here you call it with `curl`. The tables, model calls and API endpoints are in a single Python file.
 
 ## Key concepts
 
-- **Table**: Stores your PDFs, one per row.
-- **[View](/platform/views)**: A table built from another table and kept in sync with it. Here, one view has a row per sentence and another has a row per page.
-- **[Embedding index](/platform/embedding-indexes)**: Lets you search a column by meaning instead of by exact words.
-- **[Service](/howto/deployment/serving)**: The HTTP API that Pixeltable runs from your Python file.
+You declare all of these in `pdf_app.py`. When a PDF is uploaded, Pixeltable computes everything that depends on it and stores the results.
 
-## Workflow
-
-When you upload a PDF, Pixeltable runs it through these steps:
-
-1. **Store:** The PDF becomes a row in a table.
-2. **Split:** The text is split into sentences, and each page is turned into an image.
-3. **Index:** CLIP, a model that can compare text with images, prepares every sentence and page for search.
-
-A search compares your words with all the sentences and pages, and returns the closest of each, with their page numbers.
+- **Table**: `Documents` has one row per uploaded PDF.
+- **[Materialized views](/platform/views)**: Tables that are automatically kept in sync with their base table. `Chunks` has one row per sentence, and `Pages` has one row per page, rendered as an image.
+- **[Embedding indexes](/platform/embedding-indexes)**: Let you search a column by meaning instead of by exact words. They use CLIP, a model that embeds text and images in one vector space, so one text query finds both sentences and pages.
+- **[Service](/howto/deployment/serving)**: The API endpoints, one to upload a PDF and one to search.
 
 ## Prerequisites
 
@@ -131,14 +123,14 @@ def search_text(query: str) -> dict[str, list[dict]]:
     pxt schema update pdf_app.py pdf_app
     ```
 
-    `pxt init` makes the folder a project. `pxt schema update` creates the table, the two views, and their indexes, in a database that Pixeltable runs on your machine.
+    `pxt init` makes the folder a project. `pxt schema update` creates the table, the two views, and their indexes, in Pixeltable's own PostgreSQL database on your machine.
   </Step>
   <Step title="Start the service">
     ```bash
     pxt service update pdf_app.py pdf_app
     ```
 
-    This starts a web server on your machine and prints its URL. In the next two steps, replace `PORT` with the port in that URL.
+    This starts the service on your machine and prints its URL. In the next two steps, replace `PORT` with the port in that URL.
   </Step>
   <Step title="Upload a PDF">
     Replace `report.pdf` with your file:

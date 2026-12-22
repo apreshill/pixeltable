@@ -5,26 +5,17 @@ description: "Upload videos and search them with text queries that match both th
 
 {/* The starter code is copied from docs/readme-examples/video_app.py. Keep them the same. */}
 
-This quickstart builds a video search API in one Python file. You search with a few words, and it finds the videos where they were said or shown.
+In this quickstart, you build a video search backend: an HTTP API that your own app can call to upload videos and search them with text queries, which match both the transcript and the video frames. It has no user interface, so here you call it with `curl`. The tables, model calls and API endpoints are in a single Python file.
 
 ## Key concepts
 
-- **Table**: Stores your videos, one per row.
-- **[Computed column](/tutorials/computed-columns)**: Filled in by Pixeltable when you insert a row. Here, that's the audio and the transcript.
-- **[View](/platform/views)**: A table built from another table and kept in sync with it. Here, one view has a row per sentence and another has a row per frame.
-- **[Embedding index](/platform/embedding-indexes)**: Lets you search a column by meaning instead of by exact words.
-- **[Service](/howto/deployment/serving)**: The HTTP API that Pixeltable runs from your Python file.
+You declare all of these in `video_app.py`. When a video is uploaded, Pixeltable computes everything that depends on it and stores the results.
 
-## Workflow
-
-When you upload a video, Pixeltable runs it through these steps:
-
-1. **Store:** The video becomes a row in a table.
-2. **Transcribe:** Pixeltable extracts the audio, and Whisper, a speech-to-text model, turns it into a transcript.
-3. **Split:** The transcript is split into sentences, and the video into one frame per second.
-4. **Index:** CLIP, a model that can compare text with images, prepares every sentence and frame for search.
-
-A search compares your words with all the sentences and frames, and returns the closest of each.
+- **Table**: `Videos` has one row per uploaded video.
+- **[Computed columns](/tutorials/computed-columns)**: Media transformations and model calls that Pixeltable runs for each row. `audio` is extracted from the video, and `transcript` comes from Whisper, a speech-to-text model.
+- **[Materialized views](/platform/views)**: Tables that are automatically kept in sync with their base table. `Sentences` has one row per sentence of each transcript, and `Frames` has one row per second of video.
+- **[Embedding indexes](/platform/embedding-indexes)**: Let you search a column by meaning instead of by exact words. They use CLIP, a model that embeds text and images in one vector space, so one text query finds both sentences and frames.
+- **[Service](/howto/deployment/serving)**: The API endpoints, one to upload a video and one to search.
 
 ## Prerequisites
 
@@ -140,14 +131,14 @@ def search_text(query: str) -> dict[str, list[dict]]:
     pxt schema update video_app.py video_app
     ```
 
-    `pxt init` makes the folder a project. `pxt schema update` creates the table, the two views, and their indexes, in a database that Pixeltable runs on your machine.
+    `pxt init` makes the folder a project. `pxt schema update` creates the table, the two views, and their indexes, in Pixeltable's own PostgreSQL database on your machine.
   </Step>
   <Step title="Start the service">
     ```bash
     pxt service update video_app.py video_app
     ```
 
-    This starts a web server on your machine and prints its URL. In the next two steps, replace `PORT` with the port in that URL.
+    This starts the service on your machine and prints its URL. In the next two steps, replace `PORT` with the port in that URL.
   </Step>
   <Step title="Upload a video">
     Replace `talk.mp4` with your file:

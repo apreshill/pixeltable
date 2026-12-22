@@ -1,30 +1,22 @@
 ---
 title: 'Quickstart'
-description: 'Create a table of photos, add computed columns, and call it over HTTP, all from one Python file.'
+description: 'Declare a table with computed columns and serve it through API endpoints, from a single Python file.'
 ---
 
 {/* The code and Cloud commands match the quickstart in the Cloud dashboard (pixeltable-cloud, dashboard-quick-start.ts). Keep them the same. */}
 
-This quickstart builds a photo API in one Python file. You send it a photo, and it returns the photo redrawn in 8 colors, along with its width. It runs on your machine, or on a hosted database if you follow the Cloud tabs.
+In this quickstart, you build a small photo backend: an HTTP API that your own app can call to store a photo and get back an 8-color version of it. It has no user interface, so here you call it from Python and with `curl`. The table, media transformations and API endpoints are in a single Python file. It runs locally, and the Cloud tabs run the same code as a hosted service.
 
 Using a coding agent? [Install the Pixeltable skill](/overview/building-pixeltable-with-llms) first.
 
 ## Key concepts
 
-- **Table**: Stores your photos, one per row. You declare it as a Python class.
-- **[Computed column](/tutorials/computed-columns)**: Filled in by Pixeltable when you insert a row. Here, that's the 8-color photo and the width.
-- **[Query](/tutorials/queries-and-expressions)**: Selects rows and columns from a table. Here, it lists every photo.
-- **[Service](/howto/deployment/serving)**: The HTTP API that Pixeltable runs from your Python file.
+You declare all of these in `app.py`. When a photo is inserted, Pixeltable computes everything that depends on it and stores the results.
 
-## Workflow
-
-When you add a photo, from Python or over HTTP, Pixeltable runs it through these steps:
-
-1. **Store:** The photo and its title become a row in a table.
-2. **Compute:** Pixeltable makes the 8-color version and measures the width.
-3. **Save the results:** Both go in the same row, so you can look them up later without computing them again.
-
-Your API has one URL that adds a photo and returns its results, and another that lists every photo.
+- **Table**: `Photos` has one row per photo, with its title.
+- **[Computed columns](/tutorials/computed-columns)**: Media transformations and model calls that Pixeltable runs for each row. `quantized` is the 8-color version, and `width` is the photo's width.
+- **[Query](/tutorials/queries-and-expressions)**: Selects rows and columns from a table. `all_photos()` returns every photo's title and 8-color version.
+- **[Service](/howto/deployment/serving)**: The API endpoints, one to insert a photo and one to list them all.
 
 ## Prerequisites
 
@@ -160,7 +152,7 @@ api.add_query_route(path='/list', query=all_photos)
     python insert_photos.py
     ```
 
-    You passed in a title and a photo. Pixeltable filled in the width:
+    You passed in a title and a photo. Pixeltable computed the width and the 8-color version, and stored both in the row:
 
     ```text
           title  width
@@ -175,7 +167,7 @@ api.add_query_route(path='/list', query=all_photos)
         pxt service update app.py my_app -f
         ```
 
-        This starts a web server on your machine and prints its URL and routes. Your port will be different:
+        This starts the service on your machine and prints its URL and routes. Your port will be different:
 
         ```text
         + photos                   applied  http://127.0.0.1:64511
@@ -269,18 +261,18 @@ api.add_query_route(path='/list', query=all_photos)
 
 <CardGroup cols={2}>
   <Card title="Search videos" icon="video" href="/quickstarts/index-videos">
-    Find moments by what was said or shown.
+    Match both the transcript and the video frames.
   </Card>
   <Card title="Search PDFs" icon="file-pdf" href="/quickstarts/index-pdfs">
-    Find matching text, and pages that match by how they look.
+    Match both the sentences and the page images.
   </Card>
   <Card title="Search images" icon="image" href="/quickstarts/index-images">
-    Search with text, including for small details.
+    Use text queries, including queries for small details.
   </Card>
   <Card title="Create a training dataset" icon="database" href="/quickstarts/pytorch-dataset">
-    Score photos with your model and train on the best ones in PyTorch.
+    Score photos with your own model and train a classifier on the best ones.
   </Card>
   <Card title="Build an agent" icon="robot" href="/use-cases/agentic-workflows">
-    Call tools and keep every step in a table.
+    Give it tools and memory.
   </Card>
 </CardGroup>
