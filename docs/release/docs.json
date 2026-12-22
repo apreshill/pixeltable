@@ -30,7 +30,7 @@
                 "group": "Quickstarts",
                 "root": "overview/quick-start",
                 "pages": [
-                  "quickstarts/first-backend",
+                  "quickstarts/image-api",
                   "quickstarts/index-videos",
                   "quickstarts/index-pdfs",
                   "quickstarts/index-images",
