@@ -18,7 +18,13 @@ Using a coding agent? [Install the Pixeltable skill](/overview/building-pixeltab
 
 ## Workflow
 
-Create the table, insert two photos from Python, start the service, then insert a third photo over HTTP. Pixeltable fills in the computed columns the same way for all three.
+With Pixeltable, you don't write a script that processes each photo. You describe the result you want in a Python file, and Pixeltable does the work whenever you add a photo.
+
+1. **Describe your data.** In a Python file, you list what each row holds: a title, a photo, and two things to work out from the photo. The same file says which URLs your API has.
+2. **Create the table.** One command reads your file and creates the table, in a database that Pixeltable runs for you, on your machine or in the Cloud. You don't set up a database yourself.
+3. **Insert photos.** You add two photos with a few lines of Python. You give only a title and a photo, and Pixeltable fills in the rest of the row.
+4. **Start the service.** Another command starts a web server for your API.
+5. **Call the API.** You send a third photo over HTTP. Pixeltable processes it like the first two, and the response has the results.
 
 ## Prerequisites
 

@@ -16,7 +16,13 @@ This quickstart builds a PDF search API in one Python file. You upload a PDF, an
 
 ## Workflow
 
-Create the tables, start the service, upload a PDF, then search it. An upload returns right away, and Pixeltable splits and indexes the PDF in the background. You can search the PDF when that job finishes.
+With Pixeltable, you don't write a script that processes each PDF. You describe the result you want in a Python file, and Pixeltable does the work whenever you add a PDF.
+
+1. **Describe your data.** In a Python file, you say what to store and what to work out from it: the sentences in each PDF, and a picture of each page.
+2. **Create the tables.** One command reads your file and creates the tables, in a database that Pixeltable runs on your machine. You don't set up a database yourself.
+3. **Start the service.** A second command starts a web server on your machine, with one URL for uploads and one for search.
+4. **Upload a PDF.** You send only the file. The upload returns right away, while Pixeltable splits the PDF and indexes its sentences and pages in the background.
+5. **Search.** When that work finishes, you send a question or a few words, and get back the closest sentences and pages.
 
 ## Prerequisites
 

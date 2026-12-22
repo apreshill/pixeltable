@@ -17,7 +17,13 @@ This quickstart builds a video search API in one Python file. You upload a video
 
 ## Workflow
 
-Create the tables, start the service, upload a video, then search it. An upload returns right away, and Pixeltable transcribes and indexes the video in the background. You can search the video when that job finishes.
+With Pixeltable, you don't write a script that processes each video. You describe the result you want in a Python file, and Pixeltable does the work whenever you add a video.
+
+1. **Describe your data.** In a Python file, you say what to store and what to work out from it: the transcript, the sentences in it, and one frame per second of video.
+2. **Create the tables.** One command reads your file and creates the tables, in a database that Pixeltable runs on your machine. You don't set up a database yourself.
+3. **Start the service.** A second command starts a web server on your machine, with one URL for uploads and one for search.
+4. **Upload a video.** You send only the file. The upload returns right away, while Pixeltable transcribes the video and indexes its sentences and frames in the background.
+5. **Search.** When that work finishes, you send a question or a few words, and get back the closest sentences and frames.
 
 ## Prerequisites
 

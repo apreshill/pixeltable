@@ -17,7 +17,13 @@ This quickstart builds an image search API in one Python file. You upload an ima
 
 ## Workflow
 
-Create the tables, start the service, upload an image, then search it. An upload returns right away, and Pixeltable captions and indexes the image in the background. You can search the image when that job finishes.
+With Pixeltable, you don't write a script that processes each image. You describe the result you want in a Python file, and Pixeltable does the work whenever you add an image.
+
+1. **Describe your data.** In a Python file, you say what to store and what to work out from it: a caption for each image, and smaller tiles cut from it.
+2. **Create the tables.** One command reads your file and creates the tables, in a database that Pixeltable runs on your machine. You don't set up a database yourself.
+3. **Start the service.** A second command starts a web server on your machine, with one URL for uploads and one for search.
+4. **Upload an image.** You send only the file. The upload returns right away, while Pixeltable captions the image and indexes it and its tiles in the background.
+5. **Search.** When that work finishes, you send a question or a few words, and get back the closest images and tiles.
 
 ## Prerequisites
 

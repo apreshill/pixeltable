@@ -16,7 +16,12 @@ This quickstart turns a CSV file of labeled photos into a PyTorch dataset. Pixel
 
 ## Workflow
 
-Create the table, load the photos, then train. Pixeltable scores the photos as you load them, so by the time you train, you only select the ones you want.
+With Pixeltable, you don't write a separate script that scores your photos and saves the results. You describe the score as a column in a table, and Pixeltable fills it in for every photo you add.
+
+1. **Describe your data.** In a Python file, you list what each row holds: a photo, its label, and a score that comes from running your model on the photo.
+2. **Create the table.** One command reads your file and creates the table, in a database that Pixeltable runs on your machine. You don't set up a database yourself.
+3. **Load your photos.** You run a short script that reads your CSV file into the table. Pixeltable scores each photo as it loads and saves the score in the same row.
+4. **Train.** You run a second script that selects the photos with a high score and passes them to PyTorch. The scores are already saved, so your scoring model doesn't run again.
 
 ## Prerequisites
 
