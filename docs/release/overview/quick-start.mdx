@@ -42,12 +42,13 @@ Make a project folder and install Pixeltable:
   </Tab>
   <Tab title="uv">
     ```bash
-    mkdir my-app
+    uv init --bare --python 3.12 my-app
     cd my-app
-    uv venv --python 3.12
+    uv add 'pixeltable[serve]'
     source .venv/bin/activate   # Windows: .venv\Scripts\activate
-    uv pip install -U 'pixeltable[serve]'
     ```
+
+    If you already have a uv project, run only the last two commands in it. Activating the environment lets you run `pxt` and `python` without `uv run`.
   </Tab>
 </Tabs>
 
