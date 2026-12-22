@@ -4,13 +4,7 @@ sidebarTitle: 'Why Pixeltable?'
 description: 'Multimodal database, orchestration, and serving in one file, by the co-creators of Apache Parquet and Impala.'
 ---
 
-Pixeltable is an open-source multimodal database you use from Python. You declare tables, computed columns and HTTP routes in one file, `app.py`. Insert a row and Pixeltable runs the model calls, stores the results and updates the indexes, with no scripts to keep files, results and embeddings in sync.
-
-```bash
-pip install -U 'pixeltable[serve]'
-```
-
-[Quickstart](/overview/quick-start) · [How it works](/overview/how-it-works) · [Pixeltable Cloud](/cloud)
+Pixeltable puts your tables, model calls and HTTP routes in one file, `app.py`, so there are no scripts to keep files, results and embeddings in sync. The [Overview](/overview/pixeltable) shows what that looks like.
 
 ## The stack it replaces
 
@@ -28,65 +22,7 @@ Each piece is fine on its own. The trouble is the joints. A video gets deleted f
 
 In most of these projects, the plumbing is most of the code, and it's where most of the bugs are.
 
-## What it looks like
-
-This is the whole backend for that app:
-
-<CodeGroup>
-```python app.py
-import pixeltable as pxt
-from pixeltable.functions import openai
-from pixeltable.functions.video import extract_audio
-from pixeltable.serving import FastAPIRouter
-
-TableModel = pxt.model_base()
-embed = openai.embeddings.using(model='text-embedding-3-small')
-
-
-class Videos(TableModel, name='videos'):
-    video: pxt.Video  # the only column you insert; the rest run on insert
-
-    audio = extract_audio(video, format='mp3')
-    transcript = openai.transcriptions(audio, model='whisper-1')
-    summary = openai.chat_completions(
-        model='gpt-4o-mini',
-        messages=[
-            {'role': 'system', 'content': 'Summarize this video in two sentences.'},
-            {'role': 'user', 'content': transcript.text},
-        ],
-    ).choices[0].message.content.astype(pxt.String)
-
-    __indexes__ = [pxt.EmbeddingIndex(summary, embedding=embed)]
-
-
-@pxt.query
-def search(query: str):
-    sim = Videos.summary.similarity(string=query)
-    return Videos.order_by(sim, asc=False).limit(3).select(Videos.video, Videos.summary)
-
-
-api = FastAPIRouter(name='video-api')
-api.add_insert_route(Videos, path='/videos', uploadfile_inputs=[Videos.video], outputs=[Videos.summary])
-api.add_query_route(path='/search', query=search)
-```
-
-```bash Run it
-pip install -U 'pixeltable[serve]' openai
-export OPENAI_API_KEY=sk-...        # set this before the first pxt command
-pxt init                            # makes this folder a project
-pxt schema update app.py my_app     # creates the table and its index
-pxt service update app.py my_app    # starts the service and prints its URL
-```
-
-```bash Call it
-curl -F video=@talk.mp4 http://127.0.0.1:PORT/videos
-# {"summary": "..."}
-curl -X POST http://127.0.0.1:PORT/search -H 'Content-Type: application/json' -d '{"query": "pricing"}'
-# {"rows": [{"video": "...", "summary": "..."}]}
-```
-</CodeGroup>
-
-Replace `PORT` with the port that `pxt service update` printed. The [Quickstart](/overview/quick-start) walks through the same steps with an app that needs no API key.
+The Overview's [video example](/overview/pixeltable#example-1-indexing-a-video-database) is a working app like this one. It indexes the transcript and the video frames instead of a summary.
 
 ## What a change costs
 
@@ -122,23 +58,7 @@ It isn't a no-code builder either. You write Python, and Pixeltable is the data 
 
 It won't pick your model or tell you whether the answers are any good. Video files are still big and model APIs still fail. What Pixeltable does is keep track of what ran and what needs to run again.
 
-If you try Pixeltable and leave, your data comes with you. Media can live in your own bucket ([Cloud storage](/integrations/cloud-storage)), and `pxt.io.export_sql()` or `pxt.io.export_parquet()` copies a table out whenever you want.
-
-## What you can build
-
-<CardGroup cols={3}>
-  <Card title="RAG and live APIs" icon="file-lines" href="/use-cases/multimodal-backend">
-    Documents split into chunks, an embedding index, and a search route, with no re-embed job when you add or remove documents.
-  </Card>
-  <Card title="Agents" icon="robot" href="/use-cases/agentic-workflows">
-    The model's tool calls and their results are columns on each message's row, so you can query them later.
-  </Card>
-  <Card title="Media pipelines" icon="film" href="/use-cases/media-processing">
-    Frames and transcripts as rows, ready to export for training.
-  </Card>
-</CardGroup>
-
-Coming from Pinecone, Postgres, LangGraph or Airflow? [Migrate](/howto/coming-from) shows what each one becomes.
+The Overview has [more cases where another tool fits better](/overview/pixeltable#when-not-to-use-pixeltable), such as analytics over billions of rows.
 
 ## Next
 
