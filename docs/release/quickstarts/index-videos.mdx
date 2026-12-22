@@ -3,6 +3,10 @@ title: 'Index a video database'
 description: "Upload videos and search them with text queries that match both the transcript and the video frames."
 ---
 
+You'll write one Python file, `video_app.py`, that transcribes videos with Whisper, indexes their sentences and frames with CLIP, and serves upload and search over HTTP. Both models run locally, so you need no API key. You need Python 3.11 or later and the `ffmpeg` command-line tool.
+
+In this quickstart, you'll:
+
 - Create a table to store user videos and do audio extraction and transcription on them
 - Add materialized views on top of that table for a) sentence splitting and indexing and b) frame extraction and
   indexing

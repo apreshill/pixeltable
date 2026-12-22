@@ -3,6 +3,10 @@ title: 'Index a PDF library'
 description: "Upload PDFs and search them with text queries that match both the sentences and the page images."
 ---
 
+You'll write one Python file, `pdf_app.py`, that splits PDFs into sentences and page images, indexes both with CLIP, and serves upload and search over HTTP. CLIP runs locally, so you need no API key. You need Python 3.11 or later.
+
+In this quickstart, you'll:
+
 - Create a table to store user documents, with views on top of it for a) sentence splitting and indexing and b) page
   rendering and indexing
 - Add a service with endpoints for document upload and search

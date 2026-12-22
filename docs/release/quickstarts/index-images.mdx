@@ -3,6 +3,10 @@ title: 'Index an image collection'
 description: "Upload images and search them with text queries, including queries for small details."
 ---
 
+You'll write one Python file, `image_app.py`, that captions images with BLIP, indexes the images and their tiles with CLIP, and serves upload and search over HTTP. Both models run locally, so you need no API key. You need Python 3.11 or later.
+
+In this quickstart, you'll:
+
 - Create a table to store user images, caption them, and index them
 - Add a view on top of that table that splits each image into tiles and indexes them
 - Add a service with endpoints for image upload and search
