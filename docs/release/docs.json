@@ -34,7 +34,7 @@
                   "quickstarts/index-pdfs",
                   "quickstarts/index-images",
                   "quickstarts/pytorch-dataset",
-                  "quickstarts/cloud"
+                  "quickstarts/hosted-table"
                 ]
               },
               {
