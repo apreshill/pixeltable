@@ -36,7 +36,7 @@ Using a coding agent? [Install the Pixeltable skill](/overview/building-pixeltab
 
 ## Key concepts
 
-`app.py` declares a table, two computed columns, a query and a service. When you insert a photo, Pixeltable computes its 8-color version and its width, and stores both.
+You write `app.py` to define the photo app's backend: what to store, what to compute and which API endpoints to offer. With Pixeltable, you do that by declaring a table schema with computed columns, a query and a service. When you insert a photo, Pixeltable computes its 8-color version and its width, and stores both.
 
 - **Table**: `Photos` has one row per photo, with its title.
 - **[Computed columns](/tutorials/computed-columns)**: Media transformations and model calls that Pixeltable runs for each row. `quantized` is the 8-color version, and `width` is the photo's width.

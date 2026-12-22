@@ -9,7 +9,7 @@ This quickstart scores photos with your own model, then trains a classifier on o
 
 ## Key concepts
 
-You declare the table in `photos.py`. When you load photos, Pixeltable scores each one and stores the score.
+You write `photos.py` to define the dataset: which photos and labels to store, and how to score each photo. With Pixeltable, you do that by declaring a table schema with a computed column that runs your model. When you load photos, Pixeltable scores each one and stores the score.
 
 - **Table**: `Photos` has one row per photo, with its label.
 - **[User-defined function (UDF)](/platform/udfs-in-pixeltable)**: Your own Python function, used in a table. `rate_quality()` runs your model.
