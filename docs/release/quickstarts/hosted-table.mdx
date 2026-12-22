@@ -5,9 +5,9 @@ description: 'Keep your data in a hosted table that you and your team can use fr
 
 {/* The code and commands match the quickstart in the Cloud dashboard (pixeltable-cloud, dashboard-quick-start.ts), and the last app.py matches overview/quick-start.mdx. Keep them the same. */}
 
-A local table stays on your machine. A hosted table is in Pixeltable Cloud, so you can use it from any machine and share it with your team. The code is the same.
+This quickstart creates a hosted table: a table stored in Pixeltable Cloud instead of on your machine. You can use it from any machine and share it with your team.
 
-In this quickstart, you create a hosted table of photos and insert rows from Python. If another app needs to call it over HTTP, you can then add API endpoints. That part is optional.
+You use it from Python, like a local table. To call it over HTTP, you can also add API endpoints.
 
 New to Pixeltable? The main [Quickstart](/overview/quick-start) runs on your machine and needs no account.
 
@@ -53,7 +53,7 @@ Replace `org` with that name everywhere you see `pxt://org:main` on this page. I
     `title` and `photo` are columns you fill in. `quantized`, an 8-color version of the photo, and `width` are computed columns, which Pixeltable fills in for each row.
   </Step>
   <Step title="Create the table">
-    This creates the table in your hosted database. It starts empty, but Cloud now knows what to compute for every photo you add:
+    This creates an empty table in your hosted database:
 
     ```bash
     pxt init
@@ -63,7 +63,7 @@ Replace `org` with that name everywhere you see `pxt://org:main` on this page. I
     `pxt init` marks the folder as a project, so Pixeltable can find your code.
   </Step>
   <Step title="Insert photos">
-    You work with a hosted table just like a local one. Only its address is different. Copy this code into a file named `insert_cloud_photos.py`:
+    This adds two photos from Python. Copy this code into a file named `insert_cloud_photos.py`:
 
     ```python insert_cloud_photos.py
     import pixeltable as pxt
@@ -82,7 +82,7 @@ Replace `org` with that name everywhere you see `pxt://org:main` on this page. I
     python insert_cloud_photos.py
     ```
 
-    The script runs on your machine, but the computing and storage happen in Cloud. You can see the table in the [Cloud dashboard](https://www.pixeltable.com/dashboard).
+    The script runs on your machine. Cloud computes the columns and stores the rows. You can see the table in the [Cloud dashboard](https://www.pixeltable.com/dashboard).
   </Step>
 </Steps>
 
@@ -127,7 +127,7 @@ Add endpoints when something other than Python needs your table, such as a web a
     ```
   </Step>
   <Step title="Upload your project and start the service">
-    Endpoints run in Cloud, even when your machine is off, so Cloud needs a copy of your code:
+    This uploads your code and starts the endpoints in Cloud:
 
     ```bash
     pxt db update pxt://org:main --add-config-entry -f
@@ -135,10 +135,10 @@ Add endpoints when something other than Python needs your table, such as a web a
     pxt service list pxt://org:main
     ```
 
-    The first upload takes about 5 minutes, while Cloud sets up an environment for your code. The last command prints your service's URL.
+    The first upload takes about 5 minutes. The last command prints your service's URL.
   </Step>
   <Step title="Call the API">
-    Your endpoints have a public URL, so every request needs an API key. Create one:
+    Every request needs an API key. Create one:
 
     ```bash
     pxt key create quickstart

@@ -30,7 +30,7 @@ The quickstarts in this section follow the same four steps:
   </li>
 </ol>
 
-In this quickstart, you build a small photo backend: send it a photo, and it sends back an 8-color version. The example is simple so you can see the pattern. You declare what you want computed from each photo once, and Pixeltable computes and stores it for every photo you add. Replace the 8-color step with a model call, and you have the start of an AI app.
+This quickstart builds the backend for a photo app: a local HTTP API that stores each photo you send and returns an 8-color version of it. You declare the 8-color version as a computed column, and Pixeltable computes it for every photo. Model calls work the same way.
 
 Using a coding agent? [Install the Pixeltable skill](/overview/building-pixeltable-with-llms) first.
 
@@ -109,7 +109,7 @@ api.add_query_route(path='/list', query=all_photos)
 
 <Steps>
   <Step title="Create the table">
-    This turns your Python file into a real table. It starts empty, but Pixeltable now knows what to compute for every photo you add:
+    This creates an empty local table from your Python file:
 
     ```bash
     pxt init
@@ -119,7 +119,7 @@ api.add_query_route(path='/list', query=all_photos)
     `pxt init` marks the folder as a project, so Pixeltable can find your code. `my_app` is a directory in Pixeltable's local database, not a folder on disk.
   </Step>
   <Step title="Insert photos">
-    Now you can see the computed columns work. Copy this code into a file named `insert_photos.py`:
+    This adds two photos from Python. Copy this code into a file named `insert_photos.py`:
 
     ```python insert_photos.py
     import pixeltable as pxt
@@ -138,7 +138,7 @@ api.add_query_route(path='/list', query=all_photos)
     python insert_photos.py
     ```
 
-    You passed in only a title and a photo. The width is already there, and so is the 8-color version:
+    You gave a title and a photo. Pixeltable computed the width and the 8-color version:
 
     ```text
           title  width
@@ -147,13 +147,13 @@ api.add_query_route(path='/list', query=all_photos)
     ```
   </Step>
   <Step title="Start the service">
-    So far, only Python can use your table. This gives it a URL that any app can call:
+    This starts a local API, so other apps can use your table:
 
     ```bash
     pxt service update app.py my_app -f
     ```
 
-    The command prints the URL and its endpoints. Your port will be different:
+    It prints the URL and endpoints. Your port will be different:
 
     ```text
     + photos                   applied  http://127.0.0.1:64511
@@ -162,7 +162,7 @@ api.add_query_route(path='/list', query=all_photos)
     ```
   </Step>
   <Step title="Call the API">
-    This is the request your own app would send. Replace `SERVICE_URL` with the URL from the last step:
+    This adds a photo over HTTP. Replace `SERVICE_URL` with the URL from the last step:
 
     ```bash
     curl -X POST SERVICE_URL/insert \
@@ -170,7 +170,7 @@ api.add_query_route(path='/list', query=all_photos)
       -d '{"title": "Leaves", "photo": "https://open-images-dataset.s3.amazonaws.com/validation/3b07a2c0d5c0c789.jpg"}'
     ```
 
-    The results come back in the response, and the photo is saved in your table with the others. Open the `quantized` URL to see the 8-color version:
+    The photo is now in your table, and the response has the results. Open the `quantized` URL to see the 8-color version:
 
     ```json
     {"quantized": "http://127.0.0.1:64511/_pxt/media/...", "width": 1024}
@@ -194,13 +194,13 @@ api.add_query_route(path='/list', query=all_photos)
 
 <Steps>
   <Step title="Declare the table">
-    A line with a colon, like `title: pxt.String`, is a column you fill in. A line with `=`, like `width = photo.width`, is a computed column. Because the computation is part of the table, it runs for every photo, whether it comes from Python or over HTTP.
+    A line with a colon, like `title: pxt.String`, is a column you fill in. A line with `=`, like `width = photo.width`, is a computed column. Pixeltable computes it for every photo, whether you add it from Python or over HTTP.
   </Step>
   <Step title="Write a query">
     `@pxt.query` makes `all_photos()` a query that a route can run. It returns the title and the 8-color photo from every row.
   </Step>
   <Step title="Serve the table and the query">
-    `FastAPIRouter` creates the endpoints from your table and query, so you don't write the code that handles each request. For `/insert`, you only list which columns go in and which come back.
+    `FastAPIRouter` creates the endpoints from your table and query. For `/insert`, you list which columns go in and which come back.
   </Step>
 </Steps>
 

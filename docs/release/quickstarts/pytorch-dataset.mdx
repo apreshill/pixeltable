@@ -5,7 +5,7 @@ description: "Score a collection of labeled photos with your own PyTorch model a
 
 {/* The starter code is copied from docs/readme-examples/photos.py, docs/readme-examples/load_photos.py, docs/readme-examples/train_classifier.py. Keep them the same, except for single blank lines here. */}
 
-Training on blurry or badly framed photos makes a worse classifier. In this quickstart, you use your own scoring model to pick the good photos out of a collection, then train on only those. The scores are saved with the photos, so you can try a different cutoff without scoring everything again.
+This quickstart scores photos with your own model, then trains a classifier on only the good ones. The scores are stored with the photos, so you can change the cutoff without scoring them again.
 
 ## Key concepts
 
@@ -98,7 +98,7 @@ torch.save(net.state_dict(), 'classifier.pt')
 
 <Steps>
   <Step title="Create the table">
-    This gives your photos, labels and scores one home. The table starts empty, but Pixeltable now knows to score every photo you add. From the folder with `photos.py`, run:
+    This creates an empty local table for your photos, labels and scores. From the folder with `photos.py`, run:
 
     ```bash
     pxt init
@@ -108,22 +108,22 @@ torch.save(net.state_dict(), 'classifier.pt')
     `pxt init` marks the folder as a project, so Pixeltable can find your code.
   </Step>
   <Step title="Load the photos">
-    This is where the scoring happens. When the script finishes, every photo has a score:
+    This loads your photos and scores each one:
 
     ```bash
     python load_photos.py
     ```
 
-    Run it only once, because each run adds the photos again.
+    Run it only once. Each run adds the photos again.
   </Step>
   <Step title="Train the classifier">
-    This selects the photos that scored above 0.8 and trains on them. The scores are already saved, so it goes straight to training:
+    This trains on the photos that scored above 0.8:
 
     ```bash
     python train_classifier.py
     ```
 
-    You get a trained classifier in `classifier.pt`.
+    It saves the classifier as `classifier.pt`.
   </Step>
 </Steps>
 
@@ -131,14 +131,14 @@ torch.save(net.state_dict(), 'classifier.pt')
 
 <Steps>
   <Step title="Score photos with your model">
-    Making the score a column, instead of a separate script, means a photo can't be added without being scored. `rate_quality()` takes 32 photos at a time, which is faster than one by one.
+    The score is a computed column, so every photo you add is scored. `rate_quality()` scores photos in batches of 32.
   </Step>
   <Step title="Load the photos">
-    `TableModel.bind_all('photos')` connects the `Photos` class to the table you created. By default, one unreadable image stops the whole load. To keep going, add `on_error='ignore'`: Pixeltable records the error and leaves that photo's score empty.
+    `TableModel.bind_all('photos')` connects the `Photos` class to the table you created. By default, one unreadable image stops the load. With `on_error='ignore'`, Pixeltable records the error and leaves that score empty.
   </Step>
   <Step title="Train on the best photos">
-    `to_pytorch_dataset()` saves the selected photos on disk, so each training epoch reads them from there instead of running the query again.
+    `to_pytorch_dataset()` caches the selected photos on disk, so the query runs only once.
 
-    When you improve your scoring model, `Photos.recompute_columns('quality')` scores every photo again, and your next training run uses the new selection.
+    After you change your scoring model, run `Photos.recompute_columns('quality')` to score every photo again.
   </Step>
 </Steps>
