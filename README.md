@@ -38,6 +38,19 @@ hosted service.
 
 [Quickstart →](https://docs.pixeltable.com/overview/quick-start)
 
+## Build with your coding agent
+
+Paste this into Claude Code, Codex, Cursor, or another coding agent:
+
+```text
+Build a multimodal AI data app with Pixeltable. Follow https://www.pixeltable.com/get-started.md.
+```
+
+The agent installs Pixeltable and the [Pixeltable skill](https://github.com/pixeltable/pixeltable-skill), and connects
+an MCP server if the job needs one. To install only the skill, run `npx skills add pixeltable/pixeltable-skill`.
+
+[Skills and MCP →](https://docs.pixeltable.com/overview/building-pixeltable-with-llms)
+
 ## What can I do with Pixeltable
 
 **Build backends for AI apps**, each served as an API from a single source file:
