@@ -77,7 +77,7 @@ PR. On these pages:
 
 Their commands, code and names still follow this guide. Rules that keep a coding agent on track (stale skill,
 notebook vs app, port discovery) belong in the skill, `get-started.md` and `resources/ai-skills.mdx`; the README
-points to [AI coding agents](https://docs.pixeltable.com/overview/building-pixeltable-with-llms) instead.
+points to [Skills and MCP](https://docs.pixeltable.com/overview/building-pixeltable-with-llms) instead.
 
 ## Next cards
 
