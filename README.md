@@ -139,7 +139,7 @@ that ties together the data schema, custom logic, and services.
 ### Example 1: indexing a video database
 
 <details>
-<summary><b>Steps</b></summary>
+<summary><b>Code walkthrough</b></summary>
 
 We're creating a serving system for an application that allows users to upload videos and
 search them with text queries, which match both the transcript and the video frames. The steps:
@@ -292,7 +292,7 @@ Complete source file: [video_app.py](https://github.com/pixeltable/pixeltable/bl
 ### Example 2: indexing a PDF library
 
 <details>
-<summary><b>Steps</b></summary>
+<summary><b>Code walkthrough</b></summary>
 
 We're creating a serving system for an application that allows users to upload PDFs and search them with text
 queries, which match both the sentences and the page images. The steps:
@@ -431,7 +431,7 @@ Complete source file: [pdf_app.py](https://github.com/pixeltable/pixeltable/blob
 ### Example 3: indexing an image collection
 
 <details>
-<summary><b>Steps</b></summary>
+<summary><b>Code walkthrough</b></summary>
 
 We're creating a serving system for an application that allows users to upload images and search them with text
 queries, including queries for small details. The steps:
@@ -603,7 +603,7 @@ Pixeltable lets you build multimodal datasets and curate them for training and e
 ### Example 1: using a custom model to identify image samples and create a PyTorch dataset
 
 <details>
-<summary><b>Steps</b></summary>
+<summary><b>Code walkthrough</b></summary>
 
 We're scoring a collection of labeled photos with our own PyTorch model and training a classifier on the best ones.
 The steps:
