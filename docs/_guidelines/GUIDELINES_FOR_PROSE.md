@@ -90,8 +90,8 @@ the same PR. On these pages:
 - `overview/quick-start.mdx` is a landing page: each card says what the quickstart builds.
   Page descriptions do the same: say what the reader gets, not the steps or the file count.
   The reader is a developer. `quickstarts/hosted-table.mdx`
-  is the model for the others. The description and card name what they build and who or what uses it. The intro has
-  two short paragraphs: what Pixeltable can do, then "You'll have" with three concrete uses. Name models and explain
+  is the model for the others. The description and card name what they build and who or what uses it. The intro is
+  one short paragraph on what Pixeltable can do. Don't add a list of imagined uses. Name models and explain
   how they work only in "Code explanation".
   Write for developers: no "New to Pixeltable?", "Start here" or "your first".
   `quickstarts/image-api.mdx` is the first one to do. It is local only and ends
