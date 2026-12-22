@@ -94,9 +94,9 @@ You now have a hosted table. To use it from other Python code, call `pxt.get_tab
   This table uses only functions that come with Pixeltable. If your columns call your own Python functions, run `pxt db update pxt://org:main --add-config-entry` before `pxt schema update`, so Cloud has your code.
 </Note>
 
-## Optional: let apps use the table over HTTP
+## Optional: add API endpoints
 
-Add API endpoints when something other than Python needs your table, such as a web app. Cloud runs them as a service with a public URL, protected by an API key.
+Add FastAPI endpoints when something other than Python needs your table, such as a web app. Cloud runs them as a service with a public URL, protected by an API key.
 
 <Steps>
   <Step title="Declare the endpoints">
