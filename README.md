@@ -836,6 +836,17 @@ the columns that depend on it.
 </details>
 
 
+## Community and support
+
+- [Discord](https://discord.gg/QPyqFYx2UN): chat with the community and the Pixeltable team
+- [GitHub Discussions](https://github.com/pixeltable/pixeltable/discussions): ask questions and share ideas
+- [GitHub Issues](https://github.com/pixeltable/pixeltable/issues): report bugs and request features
+
 ## Contributing
 
-Bug reports and PRs are welcome: [CONTRIBUTING.md](https://github.com/pixeltable/pixeltable/blob/main/CONTRIBUTING.md). Questions go to [Discord](https://discord.gg/QPyqFYx2UN) or [GitHub Discussions](https://github.com/pixeltable/pixeltable/discussions). Pixeltable is Apache 2.0.
+We welcome contributions. See the [contributing guide](https://github.com/pixeltable/pixeltable/blob/main/CONTRIBUTING.md)
+to get started.
+
+## License
+
+Pixeltable is licensed under the [Apache 2.0 License](https://github.com/pixeltable/pixeltable/blob/main/LICENSE).
