@@ -3,7 +3,7 @@ title: 'Quickstart'
 description: 'Declare a table with computed columns and serve it through API endpoints, from a single Python file.'
 ---
 
-{/* The code and Cloud commands match the quickstart in the Cloud dashboard (pixeltable-cloud, dashboard-quick-start.ts). Keep them the same. */}
+{/* The code matches quickstarts/cloud.mdx and the quickstart in the Cloud dashboard (pixeltable-cloud, dashboard-quick-start.ts). Keep them the same. */}
 
 The quickstarts in this section follow the same four steps:
 
@@ -30,7 +30,7 @@ The quickstarts in this section follow the same four steps:
   </li>
 </ol>
 
-In this quickstart, you build a small photo backend: an HTTP API that your own app can call to store a photo and get back an 8-color version of it. It has no user interface, so here you call it from Python and with `curl`. The table, media transformations and API endpoints are in a single Python file. It runs locally, and the Cloud tabs run the same code as a hosted service.
+In this quickstart, you build a small photo backend: an HTTP API that your own app can call to store a photo and get back an 8-color version of it. It has no user interface, so here you call it from Python and with `curl`. The table, media transformations and API endpoints are in a single Python file. Everything runs on your machine.
 
 Using a coding agent? [Install the Pixeltable skill](/overview/building-pixeltable-with-llms) first.
 
@@ -45,7 +45,7 @@ You declare all of these in `app.py`. When a photo is inserted, Pixeltable compu
 
 ## Prerequisites
 
-You need Python 3.11 or later, on Linux, macOS or Windows. The example calls no AI model, so you don't need a model provider's API key. The Cloud tabs also need a [Pixeltable account](https://www.pixeltable.com/dashboard).
+You need Python 3.11 or later, on Linux, macOS or Windows. The example calls no AI model, so you don't need a model provider's API key. You don't need a Pixeltable account either.
 
 <Warning>
   Run `python --version` first. On Python 3.10 or older, `pip` installs an older Pixeltable without an error, and the commands below fail. The uv tab installs a newer Python for you.
@@ -74,15 +74,6 @@ Make a project folder and install Pixeltable:
     If you already have a uv project, run only the last two commands in it. Activating the environment lets you run `pxt` and `python` without `uv run`.
   </Tab>
 </Tabs>
-
-To use Cloud, also sign in and look up your organization's name:
-
-```bash
-pxt login
-pxt org list
-```
-
-In the Cloud tabs, replace `org` in `pxt://org:main` with that name. If you have no organization yet, [Pixeltable Cloud](/cloud) shows how to create one.
 
 ## Starter code
 
@@ -121,55 +112,26 @@ api.add_query_route(path='/list', query=all_photos)
 
 <Steps>
   <Step title="Create the table">
-    <Tabs>
-      <Tab title="Local">
-        ```bash
-        pxt init
-        pxt schema update app.py my_app
-        ```
+    ```bash
+    pxt init
+    pxt schema update app.py my_app
+    ```
 
-        `pxt init` makes the folder a project. `pxt schema update` creates the `photos` table in `my_app`, a directory in Pixeltable's local database rather than a folder on disk.
-      </Tab>
-      <Tab title="Cloud">
-        ```bash
-        pxt init
-        pxt db update pxt://org:main --add-config-entry -f
-        pxt schema update app.py pxt://org:main -f
-        ```
-
-        `pxt init` makes the folder a project. `pxt db update` uploads it to your database, and `pxt schema update` creates the `photos` table there. The first upload builds an image, which takes about 5 minutes.
-      </Tab>
-    </Tabs>
+    `pxt init` makes the folder a project. `pxt schema update` creates the `photos` table in `my_app`, a directory in Pixeltable's local database rather than a folder on disk.
   </Step>
   <Step title="Insert photos">
     Copy this code into a file named `insert_photos.py`:
 
-    <Tabs>
-      <Tab title="Local">
-        ```python insert_photos.py
-        import pixeltable as pxt
+    ```python insert_photos.py
+    import pixeltable as pxt
 
-        photos = pxt.get_table('my_app.photos')
-        photos.insert([
-            {'title': 'Clover', 'photo': 'https://open-images-dataset.s3.amazonaws.com/validation/3c02ca9ec9b2b77b.jpg'},
-            {'title': 'Starfish', 'photo': 'https://open-images-dataset.s3.amazonaws.com/validation/3afeb4b34f90c0cf.jpg'},
-        ])
-        print(photos.select(photos.title, photos.width).collect())
-        ```
-      </Tab>
-      <Tab title="Cloud">
-        ```python insert_photos.py
-        import pixeltable as pxt
-
-        photos = pxt.get_table('pxt://org:main/photos')
-        photos.insert([
-            {'title': 'Clover', 'photo': 'https://open-images-dataset.s3.amazonaws.com/validation/3c02ca9ec9b2b77b.jpg'},
-            {'title': 'Starfish', 'photo': 'https://open-images-dataset.s3.amazonaws.com/validation/3afeb4b34f90c0cf.jpg'},
-        ])
-        print(photos.select(photos.title, photos.width).collect())
-        ```
-      </Tab>
-    </Tabs>
+    photos = pxt.get_table('my_app.photos')
+    photos.insert([
+        {'title': 'Clover', 'photo': 'https://open-images-dataset.s3.amazonaws.com/validation/3c02ca9ec9b2b77b.jpg'},
+        {'title': 'Starfish', 'photo': 'https://open-images-dataset.s3.amazonaws.com/validation/3afeb4b34f90c0cf.jpg'},
+    ])
+    print(photos.select(photos.title, photos.width).collect())
+    ```
 
     Then run it:
 
@@ -186,54 +148,26 @@ api.add_query_route(path='/list', query=all_photos)
     ```
   </Step>
   <Step title="Start the service">
-    <Tabs>
-      <Tab title="Local">
-        ```bash
-        pxt service update app.py my_app -f
-        ```
+    ```bash
+    pxt service update app.py my_app -f
+    ```
 
-        This starts the service on your machine and prints its URL and routes. Your port will be different:
+    This starts the service on your machine and prints its URL and routes. Your port will be different:
 
-        ```text
-        + photos                   applied  http://127.0.0.1:64511
-            route 'POST /insert' will be added  [additive]
-            route 'POST /list' will be added  [additive]
-        ```
-      </Tab>
-      <Tab title="Cloud">
-        ```bash
-        pxt service update app.py pxt://org:main -f
-        pxt service list pxt://org:main
-        ```
-
-        `pxt service list` prints the service's URL and its routes.
-      </Tab>
-    </Tabs>
+    ```text
+    + photos                   applied  http://127.0.0.1:64511
+        route 'POST /insert' will be added  [additive]
+        route 'POST /list' will be added  [additive]
+    ```
   </Step>
   <Step title="Call the API">
     Replace `SERVICE_URL` with the URL from the last step:
 
-    <Tabs>
-      <Tab title="Local">
-        ```bash
-        curl -X POST SERVICE_URL/insert \
-          -H 'Content-Type: application/json' \
-          -d '{"title": "Leaves", "photo": "https://open-images-dataset.s3.amazonaws.com/validation/3b07a2c0d5c0c789.jpg"}'
-        ```
-      </Tab>
-      <Tab title="Cloud">
-        A hosted service needs an API key. Create one, then use the secret it prints:
-
-        ```bash
-        pxt key create quickstart
-        export PIXELTABLE_API_KEY='your-key'
-        curl -X POST SERVICE_URL/insert \
-          -H "X-api-key: $PIXELTABLE_API_KEY" \
-          -H 'Content-Type: application/json' \
-          -d '{"title": "Leaves", "photo": "https://open-images-dataset.s3.amazonaws.com/validation/3b07a2c0d5c0c789.jpg"}'
-        ```
-      </Tab>
-    </Tabs>
+    ```bash
+    curl -X POST SERVICE_URL/insert \
+      -H 'Content-Type: application/json' \
+      -d '{"title": "Leaves", "photo": "https://open-images-dataset.s3.amazonaws.com/validation/3b07a2c0d5c0c789.jpg"}'
+    ```
 
     The response has the computed columns. Open the `quantized` URL to see the 8-color photo:
 
@@ -244,21 +178,12 @@ api.add_query_route(path='/list', query=all_photos)
     To list all three photos, send a POST to `SERVICE_URL/list`.
   </Step>
   <Step title="Stop the service">
-    <Tabs>
-      <Tab title="Local">
-        ```bash
-        pxt service stop my_app/photos
-        pxt daemon stop
-        ```
+    ```bash
+    pxt service stop my_app/photos
+    pxt daemon stop
+    ```
 
-        The second command stops the background process that runs the local database.
-      </Tab>
-      <Tab title="Cloud">
-        ```bash
-        pxt service stop pxt://org:main/photos
-        ```
-      </Tab>
-    </Tabs>
+    The second command stops the background process that runs the local database.
 
     Your table and its photos stay. To start the service again, run `pxt service update` as before.
   </Step>
@@ -299,5 +224,8 @@ api.add_query_route(path='/list', query=all_photos)
   </Card>
   <Card title="Build an agent" icon="robot" href="/use-cases/agentic-workflows">
     Give it tools and memory.
+  </Card>
+  <Card title="Deploy to Pixeltable Cloud" icon="cloud" href="/quickstarts/cloud">
+    Run this same photo backend as a hosted service.
   </Card>
 </CardGroup>

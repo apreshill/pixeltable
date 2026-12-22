@@ -33,7 +33,8 @@
                   "quickstarts/index-videos",
                   "quickstarts/index-pdfs",
                   "quickstarts/index-images",
-                  "quickstarts/pytorch-dataset"
+                  "quickstarts/pytorch-dataset",
+                  "quickstarts/cloud"
                 ]
               },
               {
