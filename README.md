@@ -63,10 +63,10 @@ an MCP server if the job needs one. To install only the skill, run `npx skills a
 
 **Curate ML datasets** and export them for training and evals:
 
-- Model and prompt evals with LLM judges
-- Golden sets from production traces
+- [Model and prompt evals with LLM judges](https://docs.pixeltable.com/howto/cookbooks/agents/pattern-llm-judge)
+- Golden datasets from production data
 - Synthetic fine-tuning data
-- [Versioned training sets for PyTorch](https://docs.pixeltable.com/howto/cookbooks/data/data-export-pytorch)
+- [Versioned training datasets for PyTorch](https://docs.pixeltable.com/howto/cookbooks/data/data-export-pytorch)
 
 ## What is Pixeltable
 
