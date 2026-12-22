@@ -1,0 +1,173 @@
+---
+title: 'Build your first backend'
+description: 'Store photos, compute a new version of each one, and serve them to your app, all from one Python file.'
+---
+
+{/* The code matches quickstarts/hosted-table.mdx and the quickstart in the Cloud dashboard (pixeltable-cloud, dashboard-quick-start.ts). Keep them the same. */}
+
+This quickstart builds the backend for a photo app: a local HTTP API that stores each photo you send and returns an 8-color version of it. You declare the 8-color version as a computed column, and Pixeltable computes it for every photo. A computed column can also call an AI model, as in the [video search quickstart](/quickstarts/index-videos).
+
+## Prerequisites
+
+You need Python 3.11 or later, on Linux, macOS or Windows. The example calls no AI model, so you don't need a model provider's API key. You don't need a Pixeltable account either.
+
+<Warning>
+  Run `python --version` first. On Python 3.10 or older, `pip` installs an older Pixeltable without an error, and the commands below fail. The uv tab installs a newer Python for you.
+</Warning>
+
+Make a project folder and install Pixeltable:
+
+<Tabs>
+  <Tab title="venv">
+    ```bash
+    mkdir my-app
+    cd my-app
+    python -m venv .venv
+    source .venv/bin/activate   # Windows: .venv\Scripts\activate
+    pip install -U 'pixeltable[serve]'
+    ```
+  </Tab>
+  <Tab title="uv">
+    ```bash
+    uv init --bare --python 3.12 my-app
+    cd my-app
+    uv add 'pixeltable[serve]'
+    source .venv/bin/activate   # Windows: .venv\Scripts\activate
+    ```
+
+    If you already have a uv project, run only the last two commands in it. Activating the environment lets you run `pxt` and `python` without `uv run`.
+  </Tab>
+</Tabs>
+
+## Starter code
+
+Copy this code into a file named `app.py` in `my-app`. It's the whole backend: a table of photos, two [computed columns](/tutorials/computed-columns), a [query](/tutorials/queries-and-expressions) that lists the photos, and the [API endpoints](/howto/deployment/serving).
+
+```python app.py
+import pixeltable as pxt
+from pixeltable.serving import FastAPIRouter
+
+TableModel = pxt.model_base()
+
+class Photos(TableModel, name='photos'):
+    title: pxt.String
+    photo: pxt.Image
+    quantized = photo.quantize(colors=8).convert(mode='RGB')
+    width = photo.width
+
+@pxt.query
+def all_photos() -> pxt.Query:
+    return Photos.select(Photos.title, Photos.quantized)
+
+api = FastAPIRouter(name='photos')
+api.add_insert_route(
+    Photos,
+    path='/insert',
+    inputs=[Photos.title, Photos.photo],
+    outputs=[Photos.quantized, Photos.width],
+)
+api.add_query_route(path='/list', query=all_photos)
+```
+
+A line with a colon, like `title: pxt.String`, is a column you fill in. A line with `=`, like `width = photo.width`, is a computed column, which Pixeltable fills in for every photo. `FastAPIRouter` creates the endpoints from the table and the query.
+
+## Run it
+
+<Steps>
+  <Step title="Create the table">
+    This creates an empty local table from your Python file:
+
+    ```bash
+    pxt init
+    pxt schema update app.py my_app
+    ```
+
+    `pxt init` marks the folder as a project, so Pixeltable can find your code. `my_app` is a directory in Pixeltable's local database, not a folder on disk.
+  </Step>
+  <Step title="Insert photos">
+    This adds two photos from Python. Copy this code into a file named `insert_photos.py`:
+
+    ```python insert_photos.py
+    import pixeltable as pxt
+
+    photos = pxt.get_table('my_app.photos')
+    photos.insert([
+        {'title': 'Clover', 'photo': 'https://open-images-dataset.s3.amazonaws.com/validation/3c02ca9ec9b2b77b.jpg'},
+        {'title': 'Starfish', 'photo': 'https://open-images-dataset.s3.amazonaws.com/validation/3afeb4b34f90c0cf.jpg'},
+    ])
+    print(photos.select(photos.title, photos.width).collect())
+    ```
+
+    Then run it:
+
+    ```bash
+    python insert_photos.py
+    ```
+
+    You gave a title and a photo. Pixeltable computed the width and the 8-color version:
+
+    ```text
+          title  width
+    0    Clover   1024
+    1  Starfish    962
+    ```
+  </Step>
+  <Step title="Start the service">
+    This starts a local API, so other apps can use your table:
+
+    ```bash
+    pxt service update app.py my_app -f
+    ```
+
+    It prints the URL and endpoints. Your port will be different:
+
+    ```text
+    + photos                   applied  http://127.0.0.1:64511
+        route 'POST /insert' will be added  [additive]
+        route 'POST /list' will be added  [additive]
+    ```
+  </Step>
+  <Step title="Call the API">
+    This adds a photo over HTTP. Replace `SERVICE_URL` with the URL from the last step:
+
+    ```bash
+    curl -X POST SERVICE_URL/insert \
+      -H 'Content-Type: application/json' \
+      -d '{"title": "Leaves", "photo": "https://open-images-dataset.s3.amazonaws.com/validation/3b07a2c0d5c0c789.jpg"}'
+    ```
+
+    The photo is now in your table, and the response has the results. Open the `quantized` URL to see the 8-color version:
+
+    ```json
+    {"quantized": "http://127.0.0.1:64511/_pxt/media/...", "width": 1024}
+    ```
+
+    To list all three photos, send a POST to `SERVICE_URL/list`.
+  </Step>
+  <Step title="Stop the service">
+    ```bash
+    pxt service stop my_app/photos
+    pxt daemon stop
+    ```
+
+    The second command stops the background process that runs the local database.
+
+    Your table and its photos stay. To start the service again, run `pxt service update` as before.
+  </Step>
+</Steps>
+
+## Next
+
+You now have a backend that stores photos, computes results for each one, and serves them over HTTP.
+
+<CardGroup cols={3}>
+  <Card title="Search videos" icon="video" href="/quickstarts/index-videos">
+    Add AI models: transcribe videos and search what they say and show.
+  </Card>
+  <Card title="Create a hosted table" icon="cloud" href="/quickstarts/hosted-table">
+    Create a table that your team, scripts and apps can all use at the same time, from any machine.
+  </Card>
+  <Card title="How it works" icon="book-open" href="/overview/how-it-works">
+    See what happens when you change `app.py` and run the commands again.
+  </Card>
+</CardGroup>

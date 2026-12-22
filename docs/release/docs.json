@@ -27,9 +27,10 @@
             "pages": [
               "overview/pixeltable",
               {
-                "group": "Quickstart",
+                "group": "Quickstarts",
                 "root": "overview/quick-start",
                 "pages": [
+                  "quickstarts/first-backend",
                   "quickstarts/index-videos",
                   "quickstarts/index-pdfs",
                   "quickstarts/index-images",

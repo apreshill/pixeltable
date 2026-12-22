@@ -61,7 +61,7 @@ Everyone else is a pointer, not a second copy.
 
 ## README and overview pages
 
-`README.md`, Why Pixeltable (`overview/why-pixeltable.mdx`), Quickstart (`overview/quick-start.mdx`) and How it works
+`README.md`, Why Pixeltable (`overview/why-pixeltable.mdx`), Quickstarts (`overview/quick-start.mdx`) and How it works
 (`overview/how-it-works.mdx`) are written for a developer deciding whether to try Pixeltable. The docs Overview
 (`overview/pixeltable.mdx`) is a port of the README, with the same sections and wording, except that its "Why use
 Pixeltable" sections are nested under their use case with shorter headings, and it leaves out the README's closing
@@ -87,7 +87,8 @@ the same PR. On these pages:
   output from a run, then end with one sentence on what the reader has now and two or three next steps.
   `quickstarts/pytorch-dataset.mdx` differs from the README example for this reason.
 - Code blocks in the quickstarts use single blank lines, like the README, even where the source file has two.
-- The Quickstart has the same structure as the pages in `quickstarts/`. It is local only and ends
+- `overview/quick-start.mdx` is a landing page: it says where to start and links to every quickstart, with no code.
+  `quickstarts/first-backend.mdx` is the first one to do. It is local only and ends
   with three cards for what to do next. `quickstarts/hosted-table.mdx` says what Cloud is, creates a
   hosted table, then adds API endpoints as an optional second part. The app
   and Cloud commands match the quickstart in the Cloud dashboard. Changing a column and recomputing it belongs in How it works.

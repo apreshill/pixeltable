@@ -3,19 +3,19 @@ title: 'Create a hosted table'
 description: 'Create a table that your team, scripts and apps can all use at the same time, from any machine.'
 ---
 
-{/* The code and commands match the quickstart in the Cloud dashboard (pixeltable-cloud, dashboard-quick-start.ts), and the last app.py matches overview/quick-start.mdx. Keep them the same. */}
+{/* The code and commands match the quickstart in the Cloud dashboard (pixeltable-cloud, dashboard-quick-start.ts), and the last app.py matches quickstarts/first-backend.mdx. Keep them the same. */}
 
 Pixeltable is a multi-user database. With a local table, several processes on your machine can use it at once. With a hosted table, stored in Pixeltable Cloud, people and programs on other machines can too.
 
 This quickstart creates a hosted table and inserts photos from Python. You can then add API endpoints, so an app can insert and read photos over HTTP.
 
-New to Pixeltable? The main [Quickstart](/overview/quick-start) runs on your machine and needs no account.
+New to Pixeltable? [Build your first backend](/quickstarts/first-backend) runs on your machine and needs no account.
 
 ## Prerequisites
 
 You need Python 3.11 or later and a Pixeltable account ([sign up](https://www.pixeltable.com/signup)).
 
-If you did the main Quickstart, use the same `my-app` folder and environment. Otherwise, [make the folder and install Pixeltable](/overview/quick-start#prerequisites) first.
+If you did [Build your first backend](/quickstarts/first-backend), use the same `my-app` folder and environment. Otherwise, [make the folder and install Pixeltable](/quickstarts/first-backend#prerequisites) first.
 
 Then sign in and look up your organization's name:
 
@@ -32,7 +32,7 @@ You'll create a table for photos and add two. Pixeltable computes an 8-color ver
 
 <Steps>
   <Step title="Declare the table">
-    Copy this code into a file named `app.py` in `my-app`. If you have `app.py` from the main Quickstart, you can use it as it is.
+    Copy this code into a file named `app.py` in `my-app`. If you have `app.py` from Build your first backend, you can use it as it is.
 
     ```python app.py
     import pixeltable as pxt
@@ -94,7 +94,7 @@ Add FastAPI endpoints so a web or mobile app can insert and list photos over HTT
 
 <Steps>
   <Step title="Declare the endpoints">
-    Replace the code in `app.py` with this version. It has the same table, plus one endpoint to insert a photo and one to list them all. If your `app.py` is from the main Quickstart, it already has them.
+    Replace the code in `app.py` with this version. It has the same table, plus one endpoint to insert a photo and one to list them all. If your `app.py` is from Build your first backend, it already has them.
 
     ```python app.py
     import pixeltable as pxt
