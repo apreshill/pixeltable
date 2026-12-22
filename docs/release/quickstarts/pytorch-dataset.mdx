@@ -5,7 +5,7 @@ description: "Score a collection of labeled photos with your own PyTorch model a
 
 {/* The starter code is copied from docs/readme-examples/photos.py, docs/readme-examples/load_photos.py, docs/readme-examples/train_classifier.py. Keep them the same. */}
 
-This quickstart turns a CSV file of labeled photos into a PyTorch dataset. Pixeltable scores every photo with your model and stores the score next to it. You then select the photos that scored well and train on those.
+This quickstart turns a CSV file of labeled photos into a PyTorch dataset that has only the photos your own model scored well.
 
 ## Key concepts
 
@@ -16,12 +16,12 @@ This quickstart turns a CSV file of labeled photos into a PyTorch dataset. Pixel
 
 ## Workflow
 
-With Pixeltable, you don't write a separate script that scores your photos and saves the results. You describe the score as a column in a table, and Pixeltable fills it in for every photo you add.
+Your photos go through these steps on the way to training:
 
-1. **Describe your data.** In a Python file, you list what each row holds: a photo, its label, and a score that comes from running your model on the photo.
-2. **Create the table.** One command reads your file and creates the table, in a database that Pixeltable runs on your machine. You don't set up a database yourself.
-3. **Load your photos.** You run a short script that reads your CSV file into the table. Pixeltable scores each photo as it loads and saves the score in the same row.
-4. **Train.** You run a second script that selects the photos with a high score and passes them to PyTorch. The scores are already saved, so your scoring model doesn't run again.
+1. **Load:** Each line of the CSV file becomes a row in a table, with a photo and its label.
+2. **Score:** Pixeltable runs your model on each photo and saves the score in the same row.
+3. **Select:** You pick the photos that scored above 0.8.
+4. **Train:** The selected photos become a PyTorch dataset, and you train an image classifier on it.
 
 ## Prerequisites
 
@@ -115,7 +115,7 @@ torch.save(net.state_dict(), 'classifier.pt')
     pxt schema update photos.py photos
     ```
 
-    `pxt init` makes the folder a project. `pxt schema update` creates the table.
+    `pxt init` makes the folder a project. `pxt schema update` creates the table, in a database that Pixeltable runs on your machine.
   </Step>
   <Step title="Load the photos">
     ```bash

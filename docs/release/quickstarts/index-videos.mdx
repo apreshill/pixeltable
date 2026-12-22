@@ -5,7 +5,7 @@ description: "Upload videos and search them with text queries that match both th
 
 {/* The starter code is copied from docs/readme-examples/video_app.py. Keep them the same. */}
 
-This quickstart builds a video search API in one Python file. You upload a video, and Pixeltable transcribes it, splits it into sentences and frames, and indexes both. A text query then finds what was said and what was shown.
+This quickstart builds a video search API in one Python file. You search with a few words, and it finds the videos where they were said or shown.
 
 ## Key concepts
 
@@ -17,13 +17,14 @@ This quickstart builds a video search API in one Python file. You upload a video
 
 ## Workflow
 
-With Pixeltable, you don't write a script that processes each video. You describe the result you want in a Python file, and Pixeltable does the work whenever you add a video.
+When you upload a video, Pixeltable runs it through these steps:
 
-1. **Describe your data.** In a Python file, you say what to store and what to work out from it: the transcript, the sentences in it, and one frame per second of video.
-2. **Create the tables.** One command reads your file and creates the tables, in a database that Pixeltable runs on your machine. You don't set up a database yourself.
-3. **Start the service.** A second command starts a web server on your machine, with one URL for uploads and one for search.
-4. **Upload a video.** You send only the file. The upload returns right away, while Pixeltable transcribes the video and indexes its sentences and frames in the background.
-5. **Search.** When that work finishes, you send a question or a few words, and get back the closest sentences and frames.
+1. **Store:** The video becomes a row in a table.
+2. **Transcribe:** Pixeltable extracts the audio, and Whisper, a speech-to-text model, turns it into a transcript.
+3. **Split:** The transcript is split into sentences, and the video into one frame per second.
+4. **Index:** CLIP, a model that can compare text with images, prepares every sentence and frame for search.
+
+A search compares your words with all the sentences and frames, and returns the closest of each.
 
 ## Prerequisites
 
@@ -139,14 +140,14 @@ def search_text(query: str) -> dict[str, list[dict]]:
     pxt schema update video_app.py video_app
     ```
 
-    `pxt init` makes the folder a project. `pxt schema update` creates the table, the two views, and their indexes.
+    `pxt init` makes the folder a project. `pxt schema update` creates the table, the two views, and their indexes, in a database that Pixeltable runs on your machine.
   </Step>
   <Step title="Start the service">
     ```bash
     pxt service update video_app.py video_app
     ```
 
-    The command prints the service's URL. In the next two steps, replace `PORT` with the port in that URL.
+    This starts a web server on your machine and prints its URL. In the next two steps, replace `PORT` with the port in that URL.
   </Step>
   <Step title="Upload a video">
     Replace `talk.mp4` with your file:

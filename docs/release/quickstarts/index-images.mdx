@@ -5,7 +5,7 @@ description: "Upload images and search them with text queries, including queries
 
 {/* The starter code is copied from docs/readme-examples/image_app.py. Keep them the same. */}
 
-This quickstart builds an image search API in one Python file. You upload an image, and Pixeltable captions it, splits it into tiles, and indexes the image and its tiles. Searching the tiles finds details that are too small to match in the full image.
+This quickstart builds an image search API in one Python file. You search with a few words, and it finds matching images, even when the match is a small detail.
 
 ## Key concepts
 
@@ -17,13 +17,14 @@ This quickstart builds an image search API in one Python file. You upload an ima
 
 ## Workflow
 
-With Pixeltable, you don't write a script that processes each image. You describe the result you want in a Python file, and Pixeltable does the work whenever you add an image.
+When you upload an image, Pixeltable runs it through these steps:
 
-1. **Describe your data.** In a Python file, you say what to store and what to work out from it: a caption for each image, and smaller tiles cut from it.
-2. **Create the tables.** One command reads your file and creates the tables, in a database that Pixeltable runs on your machine. You don't set up a database yourself.
-3. **Start the service.** A second command starts a web server on your machine, with one URL for uploads and one for search.
-4. **Upload an image.** You send only the file. The upload returns right away, while Pixeltable captions the image and indexes it and its tiles in the background.
-5. **Search.** When that work finishes, you send a question or a few words, and get back the closest images and tiles.
+1. **Store:** The image becomes a row in a table.
+2. **Caption:** BLIP, an image captioning model, writes a short description of it.
+3. **Split:** The image is cut into overlapping tiles, so small details can be found too.
+4. **Index:** CLIP, a model that can compare text with images, prepares the image and its tiles for search.
+
+A search compares your words with all the images and tiles, and returns the closest ones with their captions.
 
 ## Prerequisites
 
@@ -125,14 +126,14 @@ def search_text(query: str) -> list[dict]:
     pxt schema update image_app.py image_app
     ```
 
-    `pxt init` makes the folder a project. `pxt schema update` creates the table, the view, and their indexes.
+    `pxt init` makes the folder a project. `pxt schema update` creates the table, the view, and their indexes, in a database that Pixeltable runs on your machine.
   </Step>
   <Step title="Start the service">
     ```bash
     pxt service update image_app.py image_app
     ```
 
-    The command prints the service's URL. In the next two steps, replace `PORT` with the port in that URL.
+    This starts a web server on your machine and prints its URL. In the next two steps, replace `PORT` with the port in that URL.
   </Step>
   <Step title="Upload an image">
     Replace `photo.jpg` with your file:

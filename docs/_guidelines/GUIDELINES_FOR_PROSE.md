@@ -74,8 +74,9 @@ the same PR. On these pages:
   is the wrong tool.
 - The subject can be "you", "we" or Pixeltable, and a step can give its reason ("run them in that order, since a
   service needs its tables to exist") instead of a negation pair.
-- Readers of the quickstarts have never used Pixeltable. "Workflow" says how Pixeltable works, then what the reader does
-  at each step and what happens as a result, without command names or terms the page hasn't explained.
+- Readers of the quickstarts have never used Pixeltable. The intro says what they get, "Workflow" follows their data
+  through each step, and "Run it" explains setup. Say what happens, not what the reader avoids, and say what a model
+  does the first time you name it.
 - The Quickstart has the same structure as the pages in `quickstarts/`. Its app and Cloud commands match the quickstart
   in the Cloud dashboard. It runs locally by default, with a Cloud tab on each command that differs, and ends with
   cards for what to build next. Changing a column and recomputing it belongs in How it works.

@@ -5,7 +5,7 @@ description: "Upload PDFs and search them with text queries that match both the 
 
 {/* The starter code is copied from docs/readme-examples/pdf_app.py. Keep them the same. */}
 
-This quickstart builds a PDF search API in one Python file. You upload a PDF, and Pixeltable splits it into sentences and page images and indexes both. A text query then finds matching text, and pages that match by how they look.
+This quickstart builds a PDF search API in one Python file. You search with a few words, and it finds matching sentences, and pages with matching pictures or charts.
 
 ## Key concepts
 
@@ -16,13 +16,13 @@ This quickstart builds a PDF search API in one Python file. You upload a PDF, an
 
 ## Workflow
 
-With Pixeltable, you don't write a script that processes each PDF. You describe the result you want in a Python file, and Pixeltable does the work whenever you add a PDF.
+When you upload a PDF, Pixeltable runs it through these steps:
 
-1. **Describe your data.** In a Python file, you say what to store and what to work out from it: the sentences in each PDF, and a picture of each page.
-2. **Create the tables.** One command reads your file and creates the tables, in a database that Pixeltable runs on your machine. You don't set up a database yourself.
-3. **Start the service.** A second command starts a web server on your machine, with one URL for uploads and one for search.
-4. **Upload a PDF.** You send only the file. The upload returns right away, while Pixeltable splits the PDF and indexes its sentences and pages in the background.
-5. **Search.** When that work finishes, you send a question or a few words, and get back the closest sentences and pages.
+1. **Store:** The PDF becomes a row in a table.
+2. **Split:** The text is split into sentences, and each page is turned into an image.
+3. **Index:** CLIP, a model that can compare text with images, prepares every sentence and page for search.
+
+A search compares your words with all the sentences and pages, and returns the closest of each, with their page numbers.
 
 ## Prerequisites
 
@@ -131,14 +131,14 @@ def search_text(query: str) -> dict[str, list[dict]]:
     pxt schema update pdf_app.py pdf_app
     ```
 
-    `pxt init` makes the folder a project. `pxt schema update` creates the table, the two views, and their indexes.
+    `pxt init` makes the folder a project. `pxt schema update` creates the table, the two views, and their indexes, in a database that Pixeltable runs on your machine.
   </Step>
   <Step title="Start the service">
     ```bash
     pxt service update pdf_app.py pdf_app
     ```
 
-    The command prints the service's URL. In the next two steps, replace `PORT` with the port in that URL.
+    This starts a web server on your machine and prints its URL. In the next two steps, replace `PORT` with the port in that URL.
   </Step>
   <Step title="Upload a PDF">
     Replace `report.pdf` with your file:

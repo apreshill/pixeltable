@@ -5,7 +5,7 @@ description: 'Create a table of photos, add computed columns, and call it over H
 
 {/* The code and Cloud commands match the quickstart in the Cloud dashboard (pixeltable-cloud, dashboard-quick-start.ts). Keep them the same. */}
 
-This quickstart builds a photo API in one Python file. You insert a photo, and Pixeltable makes a version of it with only 8 colors, records its width, and stores both next to the original. It runs on your machine, or on a hosted database if you follow the Cloud tabs.
+This quickstart builds a photo API in one Python file. You send it a photo, and it returns the photo redrawn in 8 colors, along with its width. It runs on your machine, or on a hosted database if you follow the Cloud tabs.
 
 Using a coding agent? [Install the Pixeltable skill](/overview/building-pixeltable-with-llms) first.
 
@@ -18,13 +18,13 @@ Using a coding agent? [Install the Pixeltable skill](/overview/building-pixeltab
 
 ## Workflow
 
-With Pixeltable, you don't write a script that processes each photo. You describe the result you want in a Python file, and Pixeltable does the work whenever you add a photo.
+When you add a photo, from Python or over HTTP, Pixeltable runs it through these steps:
 
-1. **Describe your data.** In a Python file, you list what each row holds: a title, a photo, and two things to work out from the photo. The same file says which URLs your API has.
-2. **Create the table.** One command reads your file and creates the table, in a database that Pixeltable runs for you, on your machine or in the Cloud. You don't set up a database yourself.
-3. **Insert photos.** You add two photos with a few lines of Python. You give only a title and a photo, and Pixeltable fills in the rest of the row.
-4. **Start the service.** Another command starts a web server for your API.
-5. **Call the API.** You send a third photo over HTTP. Pixeltable processes it like the first two, and the response has the results.
+1. **Store:** The photo and its title become a row in a table.
+2. **Compute:** Pixeltable makes the 8-color version and measures the width.
+3. **Save the results:** Both go in the same row, so you can look them up later without computing them again.
+
+Your API has one URL that adds a photo and returns its results, and another that lists every photo.
 
 ## Prerequisites
 
@@ -175,7 +175,7 @@ api.add_query_route(path='/list', query=all_photos)
         pxt service update app.py my_app -f
         ```
 
-        The command prints the service's URL and its routes. Your port will be different:
+        This starts a web server on your machine and prints its URL and routes. Your port will be different:
 
         ```text
         + photos                   applied  http://127.0.0.1:64511
