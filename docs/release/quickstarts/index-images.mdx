@@ -9,7 +9,7 @@ Search your images for "bicycle", and find it even when it's a small detail. Thi
 
 ## Key concepts
 
-You declare all of these in `image_app.py`. When an image is uploaded, Pixeltable computes everything that depends on it and stores the results.
+`image_app.py` declares a table, a computed column, a materialized view, embedding indexes and a service. When you upload an image, Pixeltable captions it, splits it into tiles, and indexes the image and its tiles.
 
 - **Table**: `Images` has one row per uploaded image.
 - **[Computed column](/tutorials/computed-columns)**: A media transformation or model call that Pixeltable runs for each row. `caption` comes from BLIP, an image captioning model.

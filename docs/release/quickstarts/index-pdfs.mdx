@@ -9,7 +9,7 @@ Search your PDFs for "revenue", and get the closest sentences and pages, with th
 
 ## Key concepts
 
-You declare all of these in `pdf_app.py`. When a PDF is uploaded, Pixeltable computes everything that depends on it and stores the results.
+`pdf_app.py` declares a table, materialized views, embedding indexes and a service. When you upload a PDF, Pixeltable splits it into sentences and page images, and indexes both.
 
 - **Table**: `Documents` has one row per uploaded PDF.
 - **[Materialized views](/platform/views)**: Tables that are automatically kept in sync with their base table. `Chunks` has one row per sentence, and `Pages` has one row per page, rendered as an image.

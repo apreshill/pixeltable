@@ -9,7 +9,7 @@ Search your videos for "pricing", and find the ones where someone talks about it
 
 ## Key concepts
 
-You declare all of these in `video_app.py`. When a video is uploaded, Pixeltable computes everything that depends on it and stores the results.
+`video_app.py` declares a table, computed columns, materialized views, embedding indexes and a service. When you upload a video, Pixeltable extracts the audio, transcribes it, splits the transcript into sentences and the video into frames, and indexes both.
 
 - **Table**: `Videos` has one row per uploaded video.
 - **[Computed columns](/tutorials/computed-columns)**: Media transformations and model calls that Pixeltable runs for each row. `audio` is extracted from the video, and `transcript` comes from Whisper, a speech-to-text model.
