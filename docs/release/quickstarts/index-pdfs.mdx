@@ -7,15 +7,6 @@ description: "Upload PDFs and search them with text queries that match both the 
 
 Search your PDFs for "revenue", and get the closest sentences and pages, with their page numbers. This quickstart builds the HTTP API for that search, in one Python file. Your app calls it to upload and search.
 
-## Key concepts
-
-You write `pdf_app.py` to define the search backend: what to store, what to compute from each PDF and which API endpoints to offer. With Pixeltable, you do that by declaring a table schema, materialized views with embedding indexes, and a service. When you upload a PDF, Pixeltable splits it into sentences and page images, and indexes both.
-
-- **Table**: `Documents` has one row per uploaded PDF.
-- **[Materialized views](/platform/views)**: Tables that are automatically kept in sync with their base table. `Chunks` has one row per sentence, and `Pages` has one row per page, rendered as an image.
-- **[Embedding indexes](/platform/embedding-indexes)**: Let you search a column by meaning instead of by exact words. They use CLIP, a model that embeds text and images in one vector space, so one text query finds both sentences and pages.
-- **[Service](/howto/deployment/serving)**: The API endpoints, one to upload a PDF and one to search.
-
 ## Prerequisites
 
 You need:
@@ -34,7 +25,7 @@ python -m spacy download en_core_web_sm
 
 ## Starter code
 
-Copy this code into a file named `pdf_app.py`:
+Copy this code into a file named `pdf_app.py`. It's the whole backend: a table of PDFs, [materialized views](/platform/views) of the sentences and pages, [embedding indexes](/platform/embedding-indexes) to search them, and the [API endpoints](/howto/deployment/serving).
 
 ```python pdf_app.py
 import pixeltable as pxt
@@ -153,7 +144,7 @@ def search_text(query: str) -> dict[str, list[dict]]:
 
 <Steps>
   <Step title="Split PDFs into sentences and pages">
-    Each sentence has its own row, with its page number. Pages are also indexed as images, because charts and diagrams aren't in the text. When you update or delete a PDF, Pixeltable updates its sentences, pages and indexes.
+    CLIP embeds text and images in one vector space, so one text query finds both sentences and pages. Each sentence has its own row, with its page number. Pages are also indexed as images, because charts and diagrams aren't in the text. When you update or delete a PDF, Pixeltable updates its sentences, pages and indexes.
   </Step>
   <Step title="Serve uploads and search">
     `FastAPIRouter` creates the upload endpoint from your table. `/search` is an ordinary FastAPI handler that you can edit.

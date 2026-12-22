@@ -66,7 +66,7 @@ Everyone else is a pointer, not a second copy.
 (`overview/pixeltable.mdx`) is a port of the README, with the same sections and wording, except that its "Why use
 Pixeltable" sections are nested under their use case with shorter headings, and it leaves out the README's closing
 sections (community, contributing, license). The README's examples are separate pages in `quickstarts/`, and the
-Overview links to them. Each one goes from key concepts and prerequisites to the complete file from
+Overview links to them. Each one goes from prerequisites to the complete file from
 `docs/readme-examples/`, then how to run it, then what the code does. Change the README and its docs counterpart in
 the same PR. On these pages:
 
@@ -75,8 +75,8 @@ the same PR. On these pages:
 - The subject can be "you", "we" or Pixeltable, and a step can give its reason ("run them in that order, since a
   service needs its tables to exist") instead of a negation pair.
 - Readers of the quickstarts have never used Pixeltable. Use the README's words: backends, tables, computed columns,
-  materialized views, API endpoints. "Key concepts" explains each one with that page's own tables, and says what a model
-  does the first time it's named. Don't describe Pixeltable as running data through steps or a pipeline.
+  materialized views, API endpoints. One sentence above the starter code names the parts
+  and links to their docs. Don't add a glossary. Say what a model does the first time it's named. Don't describe Pixeltable as running data through steps or a pipeline.
   "You" is the developer building the backend. Say what they're building (an HTTP API with no user interface) and that
   their own app calls it.
 - In the quickstarts, give the reason before the command. The intro says what the reader will be able to do, each step

@@ -11,12 +11,6 @@ This quickstart creates a hosted table and inserts photos from Python. You can t
 
 New to Pixeltable? The main [Quickstart](/overview/quick-start) runs on your machine and needs no account.
 
-## Key concepts
-
-- **Organization**: Your account's workspace in Pixeltable Cloud. It has a unique name.
-- **Database**: Holds your hosted tables. A new organization comes with one named `main`.
-- **Database URI**: The address of a hosted database, such as `pxt://org:main`. You use it in commands where you'd use a name like `my_app` locally.
-
 ## Prerequisites
 
 You need Python 3.11 or later and a Pixeltable account ([sign up](https://www.pixeltable.com/signup)).
@@ -30,7 +24,7 @@ pxt login
 pxt org list
 ```
 
-Replace `org` with that name everywhere you see `pxt://org:main` on this page. If the list is empty, create an organization with `pxt org create NAME`.
+`pxt://org:main` is the address of your hosted database: `org` is your organization's name, and `main` is the database that comes with it. Replace `org` with your name everywhere on this page. If the list is empty, create an organization with `pxt org create NAME`.
 
 ## Store photos in a hosted table
 

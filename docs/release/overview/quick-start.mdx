@@ -34,15 +34,6 @@ This quickstart builds the backend for a photo app: a local HTTP API that stores
 
 Using a coding agent? [Install the Pixeltable skill](/overview/building-pixeltable-with-llms) first.
 
-## Key concepts
-
-You write `app.py` to define the photo app's backend: what to store, what to compute and which API endpoints to offer. With Pixeltable, you do that by declaring a table schema with computed columns, a query and a service. When you insert a photo, Pixeltable computes its 8-color version and its width, and stores both.
-
-- **Table**: `Photos` has one row per photo, with its title.
-- **[Computed columns](/tutorials/computed-columns)**: Media transformations and model calls that Pixeltable runs for each row. `quantized` is the 8-color version, and `width` is the photo's width.
-- **[Query](/tutorials/queries-and-expressions)**: Selects rows and columns from a table. `all_photos()` returns every photo's title and 8-color version.
-- **[Service](/howto/deployment/serving)**: The API endpoints, one to insert a photo and one to list them all.
-
 ## Prerequisites
 
 You need Python 3.11 or later, on Linux, macOS or Windows. The example calls no AI model, so you don't need a model provider's API key. You don't need a Pixeltable account either.
@@ -77,7 +68,7 @@ Make a project folder and install Pixeltable:
 
 ## Starter code
 
-Copy this code into a file named `app.py` in `my-app`:
+Copy this code into a file named `app.py` in `my-app`. It's the whole backend: a table of photos, two [computed columns](/tutorials/computed-columns), a [query](/tutorials/queries-and-expressions) that lists the photos, and the [API endpoints](/howto/deployment/serving).
 
 ```python app.py
 import pixeltable as pxt

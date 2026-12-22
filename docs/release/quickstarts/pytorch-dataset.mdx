@@ -7,15 +7,6 @@ description: "Score a collection of labeled photos with your own PyTorch model a
 
 This quickstart scores photos with your own model, then trains a classifier on only the good ones. The scores are stored with the photos, so you can change the cutoff without scoring them again.
 
-## Key concepts
-
-You write `photos.py` to define the dataset: which photos and labels to store, and how to score each photo. With Pixeltable, you do that by declaring a table schema with a computed column that runs your model. When you load photos, Pixeltable scores each one and stores the score.
-
-- **Table**: `Photos` has one row per photo, with its label.
-- **[User-defined function (UDF)](/platform/udfs-in-pixeltable)**: Your own Python function, used in a table. `rate_quality()` runs your model.
-- **[Computed column](/tutorials/computed-columns)**: A media transformation or model call that Pixeltable runs for each row. `quality` is the score from `rate_quality()`.
-- **[Query](/tutorials/queries-and-expressions)**: Selects rows and columns from a table. `good_images` selects the photos that scored above 0.8, and you export it as a PyTorch dataset.
-
 ## Prerequisites
 
 You need:
@@ -31,6 +22,8 @@ pip install -U pixeltable torch torchvision
 ```
 
 ## Starter code
+
+In `photos.py`, you declare a table of labeled photos and a [computed column](/tutorials/computed-columns) that scores each one with your model, through a [user-defined function](/platform/udfs-in-pixeltable).
 
 Copy each block into a file with the name shown, all in the same folder as `photos.csv`.
 

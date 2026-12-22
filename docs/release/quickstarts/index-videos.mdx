@@ -7,16 +7,6 @@ description: "Upload videos and search them with text queries that match both th
 
 Search your videos for "pricing", and find the ones where someone talks about it or a frame shows it. This quickstart builds the HTTP API for that search, in one Python file. Your app calls it to upload and search.
 
-## Key concepts
-
-You write `video_app.py` to define the search backend: what to store, what to compute from each video and which API endpoints to offer. With Pixeltable, you do that by declaring a table schema with computed columns, materialized views with embedding indexes, and a service. When you upload a video, Pixeltable extracts the audio, transcribes it, splits the transcript into sentences and the video into frames, and indexes both.
-
-- **Table**: `Videos` has one row per uploaded video.
-- **[Computed columns](/tutorials/computed-columns)**: Media transformations and model calls that Pixeltable runs for each row. `audio` is extracted from the video, and `transcript` comes from Whisper, a speech-to-text model.
-- **[Materialized views](/platform/views)**: Tables that are automatically kept in sync with their base table. `Sentences` has one row per sentence of each transcript, and `Frames` has one row per second of video.
-- **[Embedding indexes](/platform/embedding-indexes)**: Let you search a column by meaning instead of by exact words. They use CLIP, a model that embeds text and images in one vector space, so one text query finds both sentences and frames.
-- **[Service](/howto/deployment/serving)**: The API endpoints, one to upload a video and one to search.
-
 ## Prerequisites
 
 You need:
@@ -36,7 +26,7 @@ python -m spacy download en_core_web_sm
 
 ## Starter code
 
-Copy this code into a file named `video_app.py`:
+Copy this code into a file named `video_app.py`. It's the whole backend: a table of videos, [computed columns](/tutorials/computed-columns) for the audio and transcript, [materialized views](/platform/views) of the sentences and frames, [embedding indexes](/platform/embedding-indexes) to search them, and the [API endpoints](/howto/deployment/serving).
 
 ```python video_app.py
 import pixeltable as pxt
@@ -161,10 +151,10 @@ def search_text(query: str) -> dict[str, list[dict]]:
 
 <Steps>
   <Step title="Transcribe videos">
-    The transcript is stored with the video, so each video is transcribed only once.
+    Whisper, a speech-to-text model, writes the transcript. It's stored with the video, so each video is transcribed only once.
   </Step>
   <Step title="Index sentences and frames">
-    Each sentence and frame has its own row, so a search can match one sentence in a long video. When you update or delete a video, Pixeltable updates its sentences, frames and indexes. You don't need a separate vector database.
+    CLIP embeds text and images in one vector space, so one text query finds both sentences and frames. Each sentence and frame has its own row, so a search can match one sentence in a long video. When you update or delete a video, Pixeltable updates its sentences, frames and indexes. You don't need a separate vector database.
   </Step>
   <Step title="Serve uploads and search">
     `FastAPIRouter` creates the upload endpoint from your table. `/search` is an ordinary FastAPI handler that you can edit.

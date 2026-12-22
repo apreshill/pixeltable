@@ -7,16 +7,6 @@ description: "Upload images and search them with text queries, including queries
 
 Search your images for "bicycle", and find it even when it's a small detail. This quickstart builds the HTTP API for that search, in one Python file. Your app calls it to upload and search.
 
-## Key concepts
-
-You write `image_app.py` to define the search backend: what to store, what to compute from each image and which API endpoints to offer. With Pixeltable, you do that by declaring a table schema with a computed column, a materialized view, embedding indexes and a service. When you upload an image, Pixeltable captions it, splits it into tiles, and indexes the image and its tiles.
-
-- **Table**: `Images` has one row per uploaded image.
-- **[Computed column](/tutorials/computed-columns)**: A media transformation or model call that Pixeltable runs for each row. `caption` comes from BLIP, an image captioning model.
-- **[Materialized view](/platform/views)**: A table that's automatically kept in sync with its base table. `Tiles` has one row per tile of each image, so a search can find small details.
-- **[Embedding indexes](/platform/embedding-indexes)**: Let you search a column by meaning instead of by exact words. They use CLIP, a model that embeds text and images in one vector space, so a text query finds images and tiles.
-- **[Service](/howto/deployment/serving)**: The API endpoints, one to upload an image and one to search.
-
 ## Prerequisites
 
 You need:
@@ -34,7 +24,7 @@ pip install -U 'pixeltable[serve]' torch transformers
 
 ## Starter code
 
-Copy this code into a file named `image_app.py`:
+Copy this code into a file named `image_app.py`. It's the whole backend: a table of images, a [computed column](/tutorials/computed-columns) for the caption, a [materialized view](/platform/views) of image tiles, [embedding indexes](/platform/embedding-indexes) to search the images and tiles, and the [API endpoints](/howto/deployment/serving).
 
 ```python image_app.py
 import pixeltable as pxt
@@ -149,7 +139,7 @@ def search_text(query: str) -> list[dict]:
 
 <Steps>
   <Step title="Caption and index images">
-    The caption is stored with the image, so each image is captioned only once.
+    BLIP, an image captioning model, writes the caption. It's stored with the image, so each image is captioned only once.
   </Step>
   <Step title="Index tiles">
     CLIP shrinks every image to 224x224 pixels, so a small object in a large photo disappears. In a 512x512 tile, it stays visible. Pixeltable crops tiles when it needs them and doesn't store them.
