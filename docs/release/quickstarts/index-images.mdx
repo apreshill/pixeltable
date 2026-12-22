@@ -5,7 +5,7 @@ description: "Upload images and search them with text queries, including queries
 
 {/* The starter code is copied from docs/readme-examples/image_app.py. Keep them the same, except for single blank lines here. */}
 
-In this quickstart, you build an image search backend: an HTTP API that your own app can call to upload images and search them with text queries, including queries for small details. It has no user interface, so here you call it with `curl`. The tables, model calls and API endpoints are in a single Python file.
+Search your images for "bicycle", and find them even when the bicycle is a small detail in the background. In this quickstart, you build the backend for that: an HTTP API, in one Python file, that your own app can call. Every image you upload becomes searchable without any more work from you.
 
 ## Key concepts
 
@@ -105,37 +105,43 @@ def search_text(query: str) -> list[dict]:
 
 <Steps>
   <Step title="Create the tables">
-    From the folder with `image_app.py`, run:
+    This turns your Python file into real tables. They start empty, but Pixeltable now knows what to do with every image you add. From the folder with `image_app.py`, run:
 
     ```bash
     pxt init
     pxt schema update image_app.py image_app
     ```
 
-    `pxt init` makes the folder a project. `pxt schema update` creates the table, the view, and their indexes, in Pixeltable's own PostgreSQL database on your machine.
+    `pxt init` marks the folder as a project, so Pixeltable can find your code.
   </Step>
   <Step title="Start the service">
+    This gives your app a URL to send images and searches to:
+
     ```bash
     pxt service update image_app.py image_app
     ```
 
-    This starts the service on your machine and prints its URL. In the next two steps, replace `PORT` with the port in that URL.
+    The command prints the URL. Replace `PORT` in the next two steps with its port.
   </Step>
   <Step title="Upload an image">
-    Replace `photo.jpg` with your file:
+    This one request sets off everything: Pixeltable stores the image, captions it, splits it into tiles, and indexes the image and its tiles. Replace `photo.jpg` with your file:
 
     ```bash
     curl -F image=@photo.jpg http://127.0.0.1:PORT/images
     # {"id": "...", "job_url": "http://127.0.0.1:PORT/_pxt/jobs/..."}
     ```
 
-    The upload returns before Pixeltable has captioned the image and indexed its tiles. To check on it, run `curl` on the `job_url`.
+    The work continues in the background, so your app doesn't have to wait. To see when it's done, run `curl` on the `job_url`.
   </Step>
   <Step title="Search">
+    This is the payoff. You search with words, even though nobody tagged the images:
+
     ```bash
     curl 'http://127.0.0.1:PORT/search?query=bicycle'
     # [{"id": "...", "caption": "...", "sim": ...}, ...]
     ```
+
+    You get the `id` and caption of each match, closest first. When the match is a tile, `tile_box` says where in the image it is.
   </Step>
 </Steps>
 
@@ -143,18 +149,12 @@ def search_text(query: str) -> list[dict]:
 
 <Steps>
   <Step title="Caption and index images">
-    When you insert an image, you pass in only the file. Pixeltable runs the BLIP captioning model on it, stores the caption in the row, and adds the image to the embedding index.
-
-    CLIP puts text and images in the same vector space, so a text query can find images.
+    The caption is stored in the image's row, so your app can show it with every result without running the model again.
   </Step>
   <Step title="Index tiles">
-    `Tiles` has one row per 512x512 tile of each image, with 64 pixels of overlap between tiles. CLIP sees every image at 224x224 pixels, so a small object in a large photo disappears. In a tile, it stays visible.
-
-    Pixeltable doesn't store the tiles. It crops a tile from its image when a query needs one.
+    CLIP shrinks every image to 224x224 pixels, so a small object in a large photo disappears. In a 512x512 tile, it stays visible. Pixeltable crops tiles only when it needs them, so they take no extra storage.
   </Step>
   <Step title="Serve uploads and search">
-    `FastAPIRouter` is a FastAPI `APIRouter` that creates routes from your tables and queries. Here it creates `/images`, which accepts an upload.
-
-    `/search` is an ordinary FastAPI handler. It finds the 5 closest images and the 5 closest tiles, and merges them into one list with the most similar first.
+    `FastAPIRouter` creates the upload endpoint from your table, so you don't write that code. `/search` is an ordinary FastAPI handler, so you can change what it returns or add your own logic.
   </Step>
 </Steps>

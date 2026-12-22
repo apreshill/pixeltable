@@ -5,7 +5,7 @@ description: "Upload videos and search them with text queries that match both th
 
 {/* The starter code is copied from docs/readme-examples/video_app.py. Keep them the same, except for single blank lines here. */}
 
-In this quickstart, you build a video search backend: an HTTP API that your own app can call to upload videos and search them with text queries, which match both the transcript and the video frames. It has no user interface, so here you call it with `curl`. The tables, model calls and API endpoints are in a single Python file.
+Search your videos for "pricing", and find the ones where someone talks about it or a frame shows it. In this quickstart, you build the backend for that: an HTTP API, in one Python file, that your own app can call. Every video you upload becomes searchable without any more work from you.
 
 ## Key concepts
 
@@ -117,37 +117,43 @@ def search_text(query: str) -> dict[str, list[dict]]:
 
 <Steps>
   <Step title="Create the tables">
-    From the folder with `video_app.py`, run:
+    This turns your Python file into real tables. They start empty, but Pixeltable now knows what to do with every video you add. From the folder with `video_app.py`, run:
 
     ```bash
     pxt init
     pxt schema update video_app.py video_app
     ```
 
-    `pxt init` makes the folder a project. `pxt schema update` creates the table, the two views, and their indexes, in Pixeltable's own PostgreSQL database on your machine.
+    `pxt init` marks the folder as a project, so Pixeltable can find your code.
   </Step>
   <Step title="Start the service">
+    This gives your app a URL to send videos and searches to:
+
     ```bash
     pxt service update video_app.py video_app
     ```
 
-    This starts the service on your machine and prints its URL. In the next two steps, replace `PORT` with the port in that URL.
+    The command prints the URL. Replace `PORT` in the next two steps with its port.
   </Step>
   <Step title="Upload a video">
-    Replace `talk.mp4` with your file:
+    This one request sets off everything: Pixeltable stores the video, transcribes it, and indexes every sentence and frame. Replace `talk.mp4` with your file:
 
     ```bash
     curl -F video=@talk.mp4 http://127.0.0.1:PORT/videos
     # {"id": "...", "job_url": "http://127.0.0.1:PORT/_pxt/jobs/..."}
     ```
 
-    The upload returns before the transcription is done. To check on it, run `curl` on the `job_url`.
+    The work continues in the background, so your app doesn't have to wait. To see when it's done, run `curl` on the `job_url`.
   </Step>
   <Step title="Search">
+    This is the payoff. The search goes by meaning, so it can find a sentence about cost that never says "pricing":
+
     ```bash
     curl 'http://127.0.0.1:PORT/search?query=pricing'
     # {"sentences": [{"id": "...", "sim": ...}, ...], "frames": [{"id": "...", "sim": ...}, ...]}
     ```
+
+    You get the `id` of each matching video, closest match first. `sentences` are matches in what was said, and `frames` are matches in what was shown.
   </Step>
 </Steps>
 
@@ -155,16 +161,12 @@ def search_text(query: str) -> dict[str, list[dict]]:
 
 <Steps>
   <Step title="Transcribe videos">
-    When you insert a video, you pass in only the file. Pixeltable extracts its audio, runs Whisper on the audio, and stores both results in the row.
+    The audio and transcript are stored in the video's row, so each video is transcribed once, no matter how many times you search it.
   </Step>
   <Step title="Index sentences and frames">
-    `Sentences` has one row per sentence of each transcript, and `Frames` has one row per second of video. When you insert, update, or delete a video, Pixeltable updates both views and their embedding indexes, so you don't need a separate vector database.
-
-    CLIP puts text and images in the same vector space, so one text query can search both views.
+    Each sentence and each frame gets its own row, so a search can match one sentence in an hour-long talk. When you update or delete a video, its sentences, frames and indexes change with it, so there's no separate vector database to keep in sync.
   </Step>
   <Step title="Serve uploads and search">
-    `FastAPIRouter` is a FastAPI `APIRouter` that creates routes from your tables and queries. Here it creates `/videos`, which accepts an upload.
-
-    `/search` is an ordinary FastAPI handler. It finds the 5 closest sentences and the 5 closest frames, and returns them with the `id` of the video they came from.
+    `FastAPIRouter` creates the upload endpoint from your table, so you don't write that code. `/search` is an ordinary FastAPI handler, so you can change what it returns or add your own logic.
   </Step>
 </Steps>

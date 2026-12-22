@@ -79,6 +79,9 @@ the same PR. On these pages:
   does the first time it's named. Don't describe Pixeltable as running data through steps or a pipeline.
   "You" is the developer building the backend. Say what they're building (an HTTP API with no user interface) and that
   their own app calls it.
+- In the quickstarts, give the reason before the command. The intro says what the reader will be able to do, each step
+  opens with one line on what it gets them, and "Code explanation" says why the code is built that way. Replace
+  mechanical text instead of adding to it.
 - Code blocks in the quickstarts use single blank lines, like the README, even where the source file has two.
 - The Quickstart has the same structure as the pages in `quickstarts/`. It is local only and ends
   with cards for what to build next. `quickstarts/hosted-table.mdx` says what Cloud is, creates a
