@@ -1,11 +1,11 @@
 ---
 title: 'Build an image API'
-description: "Add a thumbnail, a caption or any other processing step later, and Pixeltable fills it in for the photos you already have."
+description: "Every photo in your app has its thumbnail, caption and tags, even the ones uploaded before you decided you needed them."
 ---
 
 {/* The code matches quickstarts/hosted-table.mdx and the quickstart in the Cloud dashboard (pixeltable-cloud, dashboard-quick-start.ts). Keep them the same. */}
 
-The processing an app does on uploads keeps changing: first a thumbnail, then a caption, then a new size. Each change means processing the new uploads and going back over the old ones. Here, each result is a column. Add a column, and Pixeltable computes it for the photos you already have and for every new one. This example starts with an 8-color version, behind an insert endpoint and a list endpoint.
+Sooner or later your app needs something from its photos that you didn't plan for, like captions for screen readers or a smaller size for mobile. New uploads are easy. The thousands already in storage are the hard part. Here, each result is a column in the photos table, so a new column covers every photo, old and new. This example keeps an 8-color version of each photo, with an API to add photos and list them.
 
 ## Prerequisites
 
