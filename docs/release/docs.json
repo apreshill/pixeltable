@@ -27,7 +27,22 @@
             "pages": [
               "overview/pixeltable",
               "overview/quick-start",
-              "overview/how-it-works"
+              {
+                "group": "Build with coding agents",
+                "expanded": true,
+                "pages": [
+                  "overview/building-pixeltable-with-llms",
+                  "resources/ai-skills"
+                ]
+              },
+              {
+                "group": "Understanding Pixeltable",
+                "expanded": true,
+                "pages": [
+                  "overview/why-pixeltable",
+                  "overview/how-it-works"
+                ]
+              }
             ]
           },
           {
@@ -35,7 +50,6 @@
             "pages": [
               "platform/cli",
               "platform/dashboard",
-              "overview/building-pixeltable-with-llms",
               "platform/observability"
             ]
           },
@@ -61,7 +75,6 @@
             "group": "Resources",
             "pages": [
               "resources/starter-kit",
-              "resources/ai-skills",
               "resources/support"
             ]
           }
