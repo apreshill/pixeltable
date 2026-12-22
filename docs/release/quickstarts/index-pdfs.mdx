@@ -5,16 +5,11 @@ description: "Upload PDFs and search them with text queries that match both the 
 
 {/* The starter code is copied from docs/readme-examples/pdf_app.py. Keep them the same, except for single blank lines here. */}
 
-Search your PDFs for "revenue", and get the closest sentences and pages, with their page numbers. This quickstart builds the HTTP API for that search, in one Python file. Your app calls it to upload and search.
+This quickstart builds a local HTTP API that searches PDFs by their sentences and by how their pages look. You'll upload a stock report and a research paper, then find the right pages in each one. Your own app can call the same API.
 
 ## Prerequisites
 
-You need:
-
-- Python 3.11 or later
-- A PDF file. Other document formats fail in this example, because Pixeltable renders page images only for PDFs.
-
-CLIP runs on your machine, so you don't need an API key.
+You need Python 3.11 or later. CLIP, the search model, runs on your machine, so you don't need an API key.
 
 Install Pixeltable, the packages CLIP needs, and the spaCy model that splits text into sentences:
 
@@ -99,6 +94,14 @@ def search_text(query: str) -> dict[str, list[dict]]:
 ## Run it
 
 <Steps>
+  <Step title="Download the sample files">
+    These are a stock report about Amazon and a research paper about deep learning:
+
+    ```bash
+    curl -L -o report.pdf https://raw.githubusercontent.com/pixeltable/pixeltable/release/docs/resources/rag-demo/Jefferson-Amazon.pdf
+    curl -L -o paper.pdf https://raw.githubusercontent.com/pixeltable/pixeltable/release/tests/data/documents/layout-parser-paper.pdf
+    ```
+  </Step>
   <Step title="Create the tables">
     This creates empty local tables from your Python file. From the folder with `pdf_app.py`, run:
 
@@ -116,27 +119,58 @@ def search_text(query: str) -> dict[str, list[dict]]:
     pxt service update pdf_app.py pdf_app
     ```
 
-    The command prints the URL. Replace `PORT` in the next two steps with its port.
-  </Step>
-  <Step title="Upload a PDF">
-    This stores the PDF, splits it into sentences and page images, and indexes them. Replace `report.pdf` with your file:
+    It prints the service's URL. Save it for the next steps, with your own port:
 
     ```bash
-    curl -F doc=@report.pdf http://127.0.0.1:PORT/documents
-    # {"id": "...", "job_url": "http://127.0.0.1:PORT/_pxt/jobs/..."}
+    SERVICE_URL=http://127.0.0.1:51177
+    ```
+  </Step>
+  <Step title="Upload the PDFs">
+    This stores each PDF, splits it into sentences and page images, and indexes them:
+
+    ```bash
+    curl -F doc=@report.pdf $SERVICE_URL/documents
+    curl -F doc=@paper.pdf $SERVICE_URL/documents
     ```
 
-    This runs in the background. To see when it's done, run `curl` on the `job_url`.
+    Each response has a `job_url`. Processing runs in the background, so run `curl` on both URLs until the status is `done`:
+
+    ```json
+    {"status": "done", "error": null, "error_detail": null, "result": {"id": "01a2a003-..."}}
+    ```
+
+    The `id` identifies the PDF in search results.
   </Step>
   <Step title="Search">
-    This searches by meaning, so "revenue" can also match a sentence about sales:
+    Search for a topic in the stock report:
 
     ```bash
-    curl 'http://127.0.0.1:PORT/search?query=revenue'
-    # {"sentences": [{"id": "...", "page": ..., "sim": ...}, ...], "pages": [{"id": "...", "page": ..., "sim": ...}, ...]}
+    curl "$SERVICE_URL/search?query=quarterly%20earnings"
     ```
 
-    It returns the `id` and page number of each match, closest first. Page numbers start at 0.
+    Every match has the report's `id`, with the page it's on:
+
+    ```json
+    {"sentences": [{"id": "01a2a005-...", "page": 1, "sim": 0.864}, ...], "pages": [{"id": "01a2a005-...", "page": 1, "sim": 0.319}, ...]}
+    ```
+
+    Then search for a topic in the research paper:
+
+    ```bash
+    curl "$SERVICE_URL/search?query=training%20a%20deep%20learning%20model"
+    ```
+
+    Now every match has the paper's `id`. Page numbers start at 0. `sim` is the similarity score, and each list has the closest match first.
+
+    To search your own files, upload PDFs only. This example fails on other document formats, because Pixeltable renders page images only for PDFs.
+  </Step>
+  <Step title="Stop the service">
+    ```bash
+    pxt service stop pdf_app/pdf_app
+    pxt daemon stop
+    ```
+
+    The second command stops the background process that runs the local database. Your PDFs stay in the tables.
   </Step>
 </Steps>
 
@@ -150,3 +184,11 @@ def search_text(query: str) -> dict[str, list[dict]]:
     `FastAPIRouter` creates the upload endpoint from your table. `/search` is an ordinary FastAPI handler that you can edit.
   </Step>
 </Steps>
+
+## Next
+
+You now have an API that searches PDFs and returns page numbers.
+
+- [How it works](/overview/how-it-works): what happens when you change the code and run the commands again
+- [Create a hosted table](/quickstarts/hosted-table): use a table from other machines
+- [Embedding indexes](/platform/embedding-indexes): use a different model for search

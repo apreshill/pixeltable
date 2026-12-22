@@ -1,19 +1,15 @@
 ---
 title: 'Create a PyTorch dataset'
-description: "Score a collection of labeled photos with your own PyTorch model and train a classifier on the best ones."
+description: "Score labeled photos with a PyTorch model and train a classifier on the best ones."
 ---
 
-{/* The starter code is copied from docs/readme-examples/photos.py, docs/readme-examples/load_photos.py, docs/readme-examples/train_classifier.py. Keep them the same, except for single blank lines here. */}
+{/* This is a complete version of the README example (docs/readme-examples/photos.py): it downloads its own photos and uses a pretrained model instead of the reader's. */}
 
-This quickstart scores photos with your own model, then trains a classifier on only the good ones. The scores are stored with the photos, so you can change the cutoff without scoring them again.
+This quickstart scores 200 labeled photos with a PyTorch model, then trains a classifier on only the good ones. The scores are stored with the photos, so you can change the cutoff without scoring them again.
 
 ## Prerequisites
 
-You need:
-
-- Python 3.11 or later
-- Your own PyTorch model, saved at `/models/quality.pt`. It takes a batch of 224x224 RGB images and returns one score per image.
-- A `photos.csv` file with two columns: `image`, an image URL such as an `s3://` URL, and `label`, an integer from 0 to 9
+You need Python 3.11 or later. The photos and the models download when you run the code, and you don't need an API key or a GPU.
 
 Install Pixeltable and PyTorch:
 
@@ -25,36 +21,55 @@ pip install -U pixeltable torch torchvision
 
 In `photos.py`, you declare a table of labeled photos and a [computed column](/tutorials/computed-columns) that scores each one with your model, through a [user-defined function](/platform/udfs-in-pixeltable).
 
-Copy each block into a file with the name shown, all in the same folder as `photos.csv`.
+Copy each block into a file with the name shown, all in one folder.
+
+```python get_photos.py
+import csv
+from pathlib import Path
+
+from torchvision.datasets import Imagenette
+
+Imagenette('data', split='val', size='160px', download=True)
+
+with open('photos.csv', 'w', newline='') as f:
+    writer = csv.writer(f)
+    writer.writerow(['image', 'label'])
+    for label, folder in enumerate(sorted(Path('data/imagenette2-160/val').iterdir())):
+        for photo in sorted(folder.glob('*.JPEG'))[:20]:
+            writer.writerow([photo.resolve(), label])
+```
 
 ```python photos.py
 import PIL.Image
 import pixeltable as pxt
 import torch
 from pixeltable.func import Batch
-from torchvision.transforms.functional import to_tensor
+from torchvision.models import ResNet18_Weights, resnet18
 
-model = torch.load('/models/quality.pt', weights_only=False).eval()  # your own PyTorch model
+weights = ResNet18_Weights.DEFAULT
+model = resnet18(weights=weights).eval()
+preprocess = weights.transforms()
 
 @pxt.udf(batch_size=32)
 def rate_quality(images: Batch[PIL.Image.Image]) -> Batch[float]:
-    batch = torch.stack([to_tensor(img) for img in images])
-    return model(batch).squeeze(1).tolist()
+    batch = torch.stack([preprocess(img) for img in images])
+    with torch.no_grad():
+        return model(batch).softmax(dim=1).max(dim=1).values.tolist()
 
 TableModel = pxt.model_base()
 
 class Photos(TableModel, name='photos'):
     image: pxt.Image
     label: pxt.Int  # class index
-    quality = rate_quality(image.convert('RGB').resize((224, 224)))
+    quality = rate_quality(image.convert('RGB'))
 ```
 
 ```python load_photos.py
 from photos import Photos, TableModel
 
 TableModel.bind_all('photos')
-# photos.csv has the columns image (an image URL, such as an s3:// URL) and label (an integer from 0 to 9)
 Photos.insert('photos.csv', source_format='csv')
+print(Photos.count(), 'photos,', Photos.where(Photos.quality > 0.8).count(), 'scored above 0.8')
 ```
 
 ```python train_classifier.py
@@ -84,12 +99,20 @@ for epoch in range(10):
         optimizer.zero_grad()
         loss.backward()
         optimizer.step()
+    print(f'epoch {epoch + 1}: loss {loss.item():.3f}')
 torch.save(net.state_dict(), 'classifier.pt')
 ```
 
 ## Run it
 
 <Steps>
+  <Step title="Download the photos">
+    This downloads Imagenette, a public set of photos in 10 classes (99 MB), and lists 20 photos from each class in `photos.csv`:
+
+    ```bash
+    python get_photos.py
+    ```
+  </Step>
   <Step title="Create the table">
     This creates an empty local table for your photos, labels and scores. From the folder with `photos.py`, run:
 
@@ -107,6 +130,10 @@ torch.save(net.state_dict(), 'classifier.pt')
     python load_photos.py
     ```
 
+    ```text
+    200 photos, 82 scored above 0.8
+    ```
+
     Run it only once. Each run adds the photos again.
   </Step>
   <Step title="Train the classifier">
@@ -114,6 +141,14 @@ torch.save(net.state_dict(), 'classifier.pt')
 
     ```bash
     python train_classifier.py
+    ```
+
+    The loss goes down as it trains. Your numbers will differ:
+
+    ```text
+    epoch 1: loss 2.931
+    ...
+    epoch 10: loss 0.088
     ```
 
     It saves the classifier as `classifier.pt`.
@@ -124,7 +159,7 @@ torch.save(net.state_dict(), 'classifier.pt')
 
 <Steps>
   <Step title="Score photos with your model">
-    The score is a computed column, so every photo you add is scored. `rate_quality()` scores photos in batches of 32.
+    The score is how confident a pretrained ResNet is about what's in the photo, from 0 to 1, so unclear photos score low. To use your own model, change `rate_quality()`. The score is a computed column, so every photo you add is scored, in batches of 32.
   </Step>
   <Step title="Load the photos">
     `TableModel.bind_all('photos')` connects the `Photos` class to the table you created. By default, one unreadable image stops the load. With `on_error='ignore'`, Pixeltable records the error and leaves that score empty.
@@ -135,3 +170,11 @@ torch.save(net.state_dict(), 'classifier.pt')
     After you change your scoring model, run `Photos.recompute_columns('quality')` to score every photo again.
   </Step>
 </Steps>
+
+## Next
+
+You now have a scored dataset and a classifier trained on the best photos in it.
+
+- [How it works](/overview/how-it-works): what happens when you change the code and run the commands again
+- [User-defined functions](/platform/udfs-in-pixeltable): run your own code or model on each row
+- [Create a hosted table](/quickstarts/hosted-table): use a table from other machines

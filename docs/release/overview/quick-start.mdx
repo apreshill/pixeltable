@@ -96,6 +96,8 @@ api.add_insert_route(
 api.add_query_route(path='/list', query=all_photos)
 ```
 
+A line with a colon, like `title: pxt.String`, is a column you fill in. A line with `=`, like `width = photo.width`, is a computed column, which Pixeltable fills in for every photo. `FastAPIRouter` creates the endpoints from the table and the query.
+
 ## Run it
 
 <Steps>
@@ -181,41 +183,18 @@ api.add_query_route(path='/list', query=all_photos)
   </Step>
 </Steps>
 
-## Code explanation
+## Next
 
-<Steps>
-  <Step title="Declare the table">
-    A line with a colon, like `title: pxt.String`, is a column you fill in. A line with `=`, like `width = photo.width`, is a computed column. Pixeltable computes it for every photo, whether you add it from Python or over HTTP.
-  </Step>
-  <Step title="Write a query">
-    `@pxt.query` makes `all_photos()` a query that a route can run. It returns the title and the 8-color photo from every row.
-  </Step>
-  <Step title="Serve the table and the query">
-    `FastAPIRouter` creates the endpoints from your table and query. For `/insert`, you list which columns go in and which come back.
-  </Step>
-</Steps>
+You now have a backend that stores photos, computes results for each one, and serves them over HTTP.
 
-[How it works](/overview/how-it-works) covers what happens when you change `app.py` and run these commands again.
-
-## What do you want to build?
-
-<CardGroup cols={2}>
+<CardGroup cols={3}>
   <Card title="Search videos" icon="video" href="/quickstarts/index-videos">
-    Match both the transcript and the video frames.
-  </Card>
-  <Card title="Search PDFs" icon="file-pdf" href="/quickstarts/index-pdfs">
-    Match both the sentences and the page images.
-  </Card>
-  <Card title="Search images" icon="image" href="/quickstarts/index-images">
-    Use text queries, including queries for small details.
-  </Card>
-  <Card title="Create a training dataset" icon="database" href="/quickstarts/pytorch-dataset">
-    Score photos with your own model and train a classifier on the best ones.
-  </Card>
-  <Card title="Build an agent" icon="robot" href="/use-cases/agentic-workflows">
-    Give it tools and memory.
+    Add AI models: transcribe videos and search what they say and show.
   </Card>
   <Card title="Create a hosted table" icon="cloud" href="/quickstarts/hosted-table">
     Create a table that your team, scripts and apps can all use at the same time, from any machine.
+  </Card>
+  <Card title="How it works" icon="book-open" href="/overview/how-it-works">
+    See what happens when you change `app.py` and run the commands again.
   </Card>
 </CardGroup>

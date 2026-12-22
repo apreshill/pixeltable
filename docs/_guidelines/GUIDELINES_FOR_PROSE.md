@@ -82,9 +82,13 @@ the same PR. On these pages:
 - In the quickstarts, give the reason before the command. The intro says what the reader will be able to do, each step
   opens with one line on what it gets them, and "Code explanation" says why the code is built that way. Say it
   plainly: "This creates an empty local table", not "This turns your file into a real table" or "This is the payoff".
+- A quickstart is complete: it downloads its own sample files and never asks the reader to supply a file, model or
+  dataset. Use at least two samples in a search example, so the results show that search tells them apart. Show real
+  output from a run, then end with one sentence on what the reader has now and two or three next steps.
+  `quickstarts/pytorch-dataset.mdx` differs from the README example for this reason.
 - Code blocks in the quickstarts use single blank lines, like the README, even where the source file has two.
 - The Quickstart has the same structure as the pages in `quickstarts/`. It is local only and ends
-  with cards for what to build next. `quickstarts/hosted-table.mdx` says what Cloud is, creates a
+  with three cards for what to do next. `quickstarts/hosted-table.mdx` says what Cloud is, creates a
   hosted table, then adds API endpoints as an optional second part. The app
   and Cloud commands match the quickstart in the Cloud dashboard. Changing a column and recomputing it belongs in How it works.
 - What reruns, how failures are stored and how versions work live in How it works. The README keeps a short list,

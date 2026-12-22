@@ -5,15 +5,14 @@ description: "Upload videos and search them with text queries that match both th
 
 {/* The starter code is copied from docs/readme-examples/video_app.py. Keep them the same, except for single blank lines here. */}
 
-Search your videos for "pricing", and find the ones where someone talks about it or a frame shows it. This quickstart builds the HTTP API for that search, in one Python file. Your app calls it to upload and search.
+This quickstart builds a local HTTP API that searches videos by what people say and what the frames show. You'll upload two sample videos, then find the street scene by searching for "traffic" and the interview by searching for "happy memories". Your own app can call the same API.
 
 ## Prerequisites
 
 You need:
 
 - Python 3.11 or later
-- The `ffmpeg` command-line tool, which Whisper uses to read audio
-- A video file with speech in it
+- The `ffmpeg` command-line tool, which Whisper uses to read audio. Run `ffmpeg -version` to check for it.
 
 Whisper and CLIP run on your machine, so you don't need an API key.
 
@@ -106,6 +105,14 @@ def search_text(query: str) -> dict[str, list[dict]]:
 ## Run it
 
 <Steps>
+  <Step title="Download the sample files">
+    These are a one-minute interview and a short street scene with no sound:
+
+    ```bash
+    curl -L -o interview.mp4 https://raw.githubusercontent.com/pixeltable/pixeltable/release/docs/resources/audio-transcription-demo/Lex-Fridman-Podcast-430-Excerpt-0.mp4
+    curl -L -o street.mp4 https://raw.githubusercontent.com/pixeltable/pixeltable/release/docs/resources/bangkok.mp4
+    ```
+  </Step>
   <Step title="Create the tables">
     This creates empty local tables from your Python file. From the folder with `video_app.py`, run:
 
@@ -123,27 +130,56 @@ def search_text(query: str) -> dict[str, list[dict]]:
     pxt service update video_app.py video_app
     ```
 
-    The command prints the URL. Replace `PORT` in the next two steps with its port.
-  </Step>
-  <Step title="Upload a video">
-    This stores the video, transcribes it, and indexes its sentences and frames. Replace `talk.mp4` with your file:
+    It prints the service's URL. Save it for the next steps, with your own port:
 
     ```bash
-    curl -F video=@talk.mp4 http://127.0.0.1:PORT/videos
-    # {"id": "...", "job_url": "http://127.0.0.1:PORT/_pxt/jobs/..."}
+    SERVICE_URL=http://127.0.0.1:51177
+    ```
+  </Step>
+  <Step title="Upload the videos">
+    This stores each video, transcribes it, and indexes its sentences and frames:
+
+    ```bash
+    curl -F video=@interview.mp4 $SERVICE_URL/videos
+    curl -F video=@street.mp4 $SERVICE_URL/videos
     ```
 
-    This runs in the background. To see when it's done, run `curl` on the `job_url`.
+    Each response has a `job_url`. Processing runs in the background, so run `curl` on both URLs until the status is `done`:
+
+    ```json
+    {"status": "done", "error": null, "error_detail": null, "result": {"id": "01a2a003-..."}}
+    ```
+
+    The `id` identifies the video in search results.
   </Step>
   <Step title="Search">
-    This searches by meaning, so "pricing" can also match a sentence about cost:
+    Search for something the street video shows:
 
     ```bash
-    curl 'http://127.0.0.1:PORT/search?query=pricing'
-    # {"sentences": [{"id": "...", "sim": ...}, ...], "frames": [{"id": "...", "sim": ...}, ...]}
+    curl "$SERVICE_URL/search?query=traffic"
     ```
 
-    It returns the `id` of each matching video, closest first. `sentences` match what was said, and `frames` match what was shown.
+    The five closest frames all have the street video's `id`, though no one says "traffic":
+
+    ```json
+    {"sentences": [...], "frames": [{"id": "01a2a005-...", "sim": 0.267}, ...]}
+    ```
+
+    Then search for something said in the interview:
+
+    ```bash
+    curl "$SERVICE_URL/search?query=happy%20memories"
+    ```
+
+    The closest sentences have the interview's `id`. `sim` is the similarity score, and each list has the closest match first.
+  </Step>
+  <Step title="Stop the service">
+    ```bash
+    pxt service stop video_app/video_app
+    pxt daemon stop
+    ```
+
+    The second command stops the background process that runs the local database. Your videos stay in the tables.
   </Step>
 </Steps>
 
@@ -160,3 +196,11 @@ def search_text(query: str) -> dict[str, list[dict]]:
     `FastAPIRouter` creates the upload endpoint from your table. `/search` is an ordinary FastAPI handler that you can edit.
   </Step>
 </Steps>
+
+## Next
+
+You now have an API that searches videos by speech and by image.
+
+- [How it works](/overview/how-it-works): what happens when you change the code and run the commands again
+- [Create a hosted table](/quickstarts/hosted-table): use a table from other machines
+- [Embedding indexes](/platform/embedding-indexes): use a different model for search

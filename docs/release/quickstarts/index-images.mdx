@@ -5,16 +5,11 @@ description: "Upload images and search them with text queries, including queries
 
 {/* The starter code is copied from docs/readme-examples/image_app.py. Keep them the same, except for single blank lines here. */}
 
-Search your images for "bicycle", and find it even when it's a small detail. This quickstart builds the HTTP API for that search, in one Python file. Your app calls it to upload and search.
+This quickstart builds a local HTTP API that searches images with text, and finds small details in large photos. You'll upload two aerial photos, then search for "airplane" and get the parts of the photo where the planes are. Your own app can call the same API.
 
 ## Prerequisites
 
-You need:
-
-- Python 3.11 or later
-- An image file
-
-BLIP and CLIP run on your machine, so you don't need an API key.
+You need Python 3.11 or later. The models, BLIP and CLIP, run on your machine, so you don't need an API key.
 
 Install Pixeltable and the packages the models need:
 
@@ -94,6 +89,18 @@ def search_text(query: str) -> list[dict]:
 ## Run it
 
 <Steps>
+  <Step title="Download the sample files">
+    These are aerial photos of an airfield and a solar farm:
+
+    ```bash
+    curl -L -o airfield.jpg https://raw.githubusercontent.com/pixeltable/pixeltable/release/docs/resources/images/amarg-boneyard.jpg
+    curl -L -o solar.jpg https://raw.githubusercontent.com/pixeltable/pixeltable/release/docs/resources/images/solar-farm.jpg
+    ```
+
+    <Frame caption="airfield.jpg: each plane is a small part of the photo">
+      <img src="https://raw.githubusercontent.com/pixeltable/pixeltable/release/docs/resources/images/amarg-boneyard.jpg" alt="Aerial photo of an airfield with rows of parked planes" />
+    </Frame>
+  </Step>
   <Step title="Create the tables">
     This creates empty local tables from your Python file. From the folder with `image_app.py`, run:
 
@@ -111,27 +118,48 @@ def search_text(query: str) -> list[dict]:
     pxt service update image_app.py image_app
     ```
 
-    The command prints the URL. Replace `PORT` in the next two steps with its port.
-  </Step>
-  <Step title="Upload an image">
-    This stores the image, captions it, splits it into tiles, and indexes the image and tiles. Replace `photo.jpg` with your file:
+    It prints the service's URL. Save it for the next steps, with your own port:
 
     ```bash
-    curl -F image=@photo.jpg http://127.0.0.1:PORT/images
-    # {"id": "...", "job_url": "http://127.0.0.1:PORT/_pxt/jobs/..."}
+    SERVICE_URL=http://127.0.0.1:51177
+    ```
+  </Step>
+  <Step title="Upload the images">
+    This stores each image, captions it, splits it into tiles, and indexes the image and tiles:
+
+    ```bash
+    curl -F image=@airfield.jpg $SERVICE_URL/images
+    curl -F image=@solar.jpg $SERVICE_URL/images
     ```
 
-    This runs in the background. To see when it's done, run `curl` on the `job_url`.
+    Each response has a `job_url`. Processing runs in the background, so run `curl` on both URLs until the status is `done`:
+
+    ```json
+    {"status": "done", "error": null, "error_detail": null, "result": {"id": "01a2a003-..."}}
+    ```
+
+    The `id` identifies the image in search results.
   </Step>
   <Step title="Search">
-    This compares your words with the images themselves, so they don't need tags:
-
     ```bash
-    curl 'http://127.0.0.1:PORT/search?query=bicycle'
-    # [{"id": "...", "caption": "...", "sim": ...}, ...]
+    curl "$SERVICE_URL/search?query=airplane"
     ```
 
-    It returns the `id` and caption of each match, closest first. For a tile, `tile_box` is its position in the image.
+    The closest matches are tiles of the airfield photo. `tile_box` is the tile's position in the image, in pixels:
+
+    ```json
+    [{"id": "01a2a004-...", "caption": "a large airport with many planes parked in it", "tile_box": [896, 2240, 1408, 2752], "sim": 0.266}, ...]
+    ```
+
+    The whole photo scores lower, 0.218, because each plane is so small in it. `sim` is the similarity score, and the closest match is first.
+  </Step>
+  <Step title="Stop the service">
+    ```bash
+    pxt service stop image_app/image_app
+    pxt daemon stop
+    ```
+
+    The second command stops the background process that runs the local database. Your images stay in the tables.
   </Step>
 </Steps>
 
@@ -148,3 +176,11 @@ def search_text(query: str) -> list[dict]:
     `FastAPIRouter` creates the upload endpoint from your table. `/search` is an ordinary FastAPI handler that you can edit.
   </Step>
 </Steps>
+
+## Next
+
+You now have an API that finds images, and the part of the image that matches.
+
+- [How it works](/overview/how-it-works): what happens when you change the code and run the commands again
+- [Create a hosted table](/quickstarts/hosted-table): use a table from other machines
+- [Embedding indexes](/platform/embedding-indexes): use a different model for search
