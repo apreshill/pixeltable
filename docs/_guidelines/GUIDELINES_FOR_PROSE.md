@@ -63,7 +63,8 @@ Everyone else is a pointer, not a second copy.
 
 `README.md`, Why Pixeltable (`overview/why-pixeltable.mdx`), Quickstart (`overview/quick-start.mdx`) and How it works
 (`overview/how-it-works.mdx`) are written for a developer deciding whether to try Pixeltable. The docs Overview
-(`overview/pixeltable.mdx`) is a port of the README, with the same sections and wording. The README's example
+(`overview/pixeltable.mdx`) is a port of the README, with the same sections and wording, except that
+its "Why use Pixeltable" sections are nested under their use case with shorter headings. The README's example
 walkthroughs are separate pages in `quickstarts/`, with the same steps and code, and the Overview links to them. Change
 the README and its docs counterpart in the same PR. On these pages:
 
