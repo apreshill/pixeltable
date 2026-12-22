@@ -7,19 +7,19 @@ Everything except the hosted table runs on your machine, including the models. Y
 
 <CardGroup cols={2}>
   <Card title="Build an image API" icon="bolt" href="/quickstarts/image-api">
-    Every photo in your app has its thumbnail, caption and tags, even the ones uploaded before you decided you needed them.
+    Build a backend that stores photos, processes each one as it arrives, and serves the results.
   </Card>
   <Card title="Index a video database" icon="video" href="/quickstarts/index-videos">
-    Search speech and visuals with one query, on an index that stays correct when videos change or get deleted. Uses Whisper and CLIP.
+    Upload videos and search them with text queries that match both the transcript and the video frames.
   </Card>
   <Card title="Index a PDF library" icon="file-pdf" href="/quickstarts/index-pdfs">
-    Search the charts and diagrams that text extraction misses, and get page numbers you can cite. Uses CLIP.
+    Upload PDFs and search them with text queries that match both the sentences and the page images.
   </Card>
   <Card title="Index an image collection" icon="image" href="/quickstarts/index-images">
-    Find objects that are too small for an embedding of the whole image, and get their location. Uses BLIP and CLIP.
+    Upload images and search them with text queries, including queries for small details.
   </Card>
   <Card title="Create a PyTorch dataset" icon="database" href="/quickstarts/pytorch-dataset">
-    Keep each quality score with its image, so trying a new cutoff is a query, not another scoring run. Uses ResNet.
+    Score labeled photos with a PyTorch model and train a classifier on the best ones.
   </Card>
   <Card title="Create a hosted table" icon="cloud" href="/quickstarts/hosted-table">
     Give your team, scripts and apps one table they can all use at the same time, from any machine.

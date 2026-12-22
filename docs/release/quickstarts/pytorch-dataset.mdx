@@ -1,11 +1,11 @@
 ---
 title: 'Create a PyTorch dataset'
-description: "Keep each quality score with its image, so trying a new cutoff is a query, not another scoring run."
+description: "Score labeled photos with a PyTorch model and train a classifier on the best ones."
 ---
 
 {/* This is a complete version of the README example (docs/readme-examples/photos.py): it downloads its own photos and uses a pretrained model instead of the reader's. */}
 
-The right quality cutoff is a guess until you've trained on it, and you'll want to try several. When scores live in a separate file, each new batch of images or new scoring model puts them out of step. Here, the score is a column next to the image. New images are scored as they're added, and a training set is a query: change `0.8` to `0.9` and train again.
+The images, labels and quality scores are in one table, and new images are scored when you insert them. The training set is a query on that table, exported as a PyTorch dataset.
 
 ## Prerequisites
 

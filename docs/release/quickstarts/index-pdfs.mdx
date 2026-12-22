@@ -1,11 +1,11 @@
 ---
 title: 'Index a PDF library'
-description: "Search the charts and diagrams that text extraction misses, and get page numbers you can cite."
+description: "Upload PDFs and search them with text queries that match both the sentences and the page images."
 ---
 
 {/* The starter code is copied from docs/readme-examples/pdf_app.py. Keep them the same, except for single blank lines here. */}
 
-Extract the text from a PDF and you lose its charts and diagrams. This backend indexes every page twice, as sentences and as an image, so one query searches both. Each match has a page number, so your app can link to the source or an LLM can cite it.
+This backend indexes the sentences and page images of every PDF, and searches both from one endpoint. Results include the page number. When you insert, update or delete a PDF, Pixeltable updates the indexes, so there's no separate vector database to keep in sync.
 
 ## Prerequisites
 

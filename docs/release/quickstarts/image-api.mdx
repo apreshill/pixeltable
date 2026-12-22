@@ -1,11 +1,11 @@
 ---
 title: 'Build an image API'
-description: "Every photo in your app has its thumbnail, caption and tags, even the ones uploaded before you decided you needed them."
+description: "Build a backend that stores photos, processes each one as it arrives, and serves the results."
 ---
 
 {/* The code matches quickstarts/hosted-table.mdx and the quickstart in the Cloud dashboard (pixeltable-cloud, dashboard-quick-start.ts). Keep them the same. */}
 
-Sooner or later your app needs something from its photos that you didn't plan for, like captions for screen readers or a smaller size for mobile. New uploads are easy. The thousands already in storage are the hard part. Here, each result is a column in the photos table, so a new column covers every photo, old and new. This example keeps an 8-color version of each photo, with an API to add photos and list them.
+This backend stores each photo with an 8-color version and its width, and serves them from two endpoints. The processing is declared as computed columns, so it runs on every insert. If you add a column later, Pixeltable computes it for the existing photos too.
 
 ## Prerequisites
 

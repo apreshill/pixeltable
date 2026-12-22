@@ -1,11 +1,11 @@
 ---
 title: 'Index an image collection'
-description: "Find objects that are too small for an embedding of the whole image, and get their location."
+description: "Upload images and search them with text queries, including queries for small details."
 ---
 
 {/* The starter code is copied from docs/readme-examples/image_app.py. Keep them the same, except for single blank lines here. */}
 
-CLIP shrinks every image to 224x224 pixels before it embeds it, so a plane in an aerial photo all but disappears. This backend also indexes each image in overlapping tiles at full resolution. A search for "airplane" then matches the tiles with planes in them, and returns their coordinates so your app can highlight or crop the spot.
+This backend indexes every image as a whole and in smaller tiles, so a search can match a small object in a large photo. Results include the position of the matching tile. When you insert, update or delete an image, Pixeltable updates the indexes, so there's no separate vector database to keep in sync.
 
 ## Prerequisites
 

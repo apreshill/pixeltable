@@ -1,11 +1,11 @@
 ---
 title: 'Index a video database'
-description: "Search speech and visuals with one query, on an index that stays correct when videos change or get deleted."
+description: "Upload videos and search them with text queries that match both the transcript and the video frames."
 ---
 
 {/* The starter code is copied from docs/readme-examples/video_app.py. Keep them the same, except for single blank lines here. */}
 
-One video becomes a transcript, dozens of sentences, a frame for every second, and an embedding for each of those. When the video is replaced or deleted, all of it has to follow, or search returns results that no longer exist. Here, all of it is derived from one row in a table, so it changes when the row does. One query searches both what was said and what was shown: "traffic" finds a silent street scene, and "happy memories" finds an interview.
+This backend indexes the transcript and frames of every video, and searches both from one endpoint. When you insert, update or delete a video, Pixeltable updates the indexes, so there's no separate vector database to keep in sync.
 
 ## Prerequisites
 
