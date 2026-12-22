@@ -1,11 +1,13 @@
 ---
 title: 'Index a PDF library'
-description: "Upload PDFs and search them with text queries that match both the sentences and the page images."
+description: "Build a search API that finds the right page in a PDF library, by its text or by how it looks."
 ---
 
 {/* The starter code is copied from docs/readme-examples/pdf_app.py. Keep them the same, except for single blank lines here. */}
 
-This backend indexes the sentences and page images of every PDF, and searches both from one endpoint. Results include the page number. When you insert, update or delete a PDF, Pixeltable updates the indexes, so there's no separate vector database to keep in sync.
+Pixeltable can split a document into rows and keep them in sync with the original. One view has a row for each sentence, and another has an image of each page. Both are searchable, so a chart can match as well as a paragraph.
+
+You'll have a document search API that a support tool can use to link to the right page, a chatbot can use to cite its sources, and an agent can call as a tool.
 
 ## Prerequisites
 

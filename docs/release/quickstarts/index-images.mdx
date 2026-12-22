@@ -1,11 +1,13 @@
 ---
 title: 'Index an image collection'
-description: "Upload images and search them with text queries, including queries for small details."
+description: "Build a search API that finds images by what's in them, including small details."
 ---
 
 {/* The starter code is copied from docs/readme-examples/image_app.py. Keep them the same, except for single blank lines here. */}
 
-This backend indexes every image as a whole and in smaller tiles, so a search can match a small object in a large photo. Results include the position of the matching tile. When you insert, update or delete an image, Pixeltable updates the indexes, so there's no separate vector database to keep in sync.
+Pixeltable can index an image as a whole and in parts. A view splits each image into tiles, and a search covers both, so a small object in a large photo can still match.
+
+You'll have an image search API that a photo library can use for its search box, an inspection tool can use to locate objects in aerial photos, and a script can use to find examples to label.
 
 ## Prerequisites
 

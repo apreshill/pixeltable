@@ -89,9 +89,10 @@ the same PR. On these pages:
 - Code blocks in the quickstarts use single blank lines, like the README, even where the source file has two.
 - `overview/quick-start.mdx` is a landing page: each card says what the quickstart builds.
   Page descriptions do the same: say what the reader gets, not the steps or the file count.
-  The reader is a developer. Cards and descriptions use
-  the README's sentence for that example. Intros say what the backend does and what Pixeltable maintains, in two or
-  three plain sentences. Name models and explain how they work only in "Code explanation".
+  The reader is a developer. `quickstarts/hosted-table.mdx`
+  is the model for the others. The description and card name what they build and who or what uses it. The intro has
+  two short paragraphs: what Pixeltable can do, then "You'll have" with three concrete uses. Name models and explain
+  how they work only in "Code explanation".
   Write for developers: no "New to Pixeltable?", "Start here" or "your first".
   `quickstarts/image-api.mdx` is the first one to do. It is local only and ends
   with three cards for what to do next. `quickstarts/hosted-table.mdx` says what Cloud is, creates a

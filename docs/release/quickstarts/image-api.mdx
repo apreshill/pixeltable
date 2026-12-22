@@ -1,11 +1,13 @@
 ---
 title: 'Build an image API'
-description: "Build a backend that stores photos, processes each one as it arrives, and serves the results."
+description: "Build an API that your web app, mobile app and scripts can all use to add photos and get processed versions back."
 ---
 
 {/* The code matches quickstarts/hosted-table.mdx and the quickstart in the Cloud dashboard (pixeltable-cloud, dashboard-quick-start.ts). Keep them the same. */}
 
-This backend stores each photo with an 8-color version and its width, and serves them from two endpoints. The processing is declared as computed columns, so it runs on every insert. If you add a column later, Pixeltable computes it for the existing photos too.
+Pixeltable runs your processing code inside the table. With a computed column, every photo you insert is processed, and the result is stored next to it. If you add a column later, the photos already in the table get it too.
+
+You'll have a photo API that a web app can send photos to, a gallery page can list from, and a script can bulk load from Python.
 
 ## Prerequisites
 

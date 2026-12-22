@@ -1,11 +1,13 @@
 ---
 title: 'Index a video database'
-description: "Upload videos and search them with text queries that match both the transcript and the video frames."
+description: "Build a search API that finds videos by what's said and what's shown."
 ---
 
 {/* The starter code is copied from docs/readme-examples/video_app.py. Keep them the same, except for single blank lines here. */}
 
-This backend indexes the transcript and frames of every video, and searches both from one endpoint. When you insert, update or delete a video, Pixeltable updates the indexes, so there's no separate vector database to keep in sync.
+Pixeltable has search built into its tables. You can index text and images, and Pixeltable updates the index whenever a row is inserted, updated or deleted. One text query can search both.
+
+You'll have a video search API that a media library can use for its search box, an editing tool can use to find footage, and an agent can call as a tool.
 
 ## Prerequisites
 
