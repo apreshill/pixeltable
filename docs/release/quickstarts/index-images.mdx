@@ -1,11 +1,11 @@
 ---
 title: 'Index an image collection'
-description: "Let your users search images, down to small details in large photos."
+description: "Find objects that are too small for an embedding of the whole image, and get their location."
 ---
 
 {/* The starter code is copied from docs/readme-examples/image_app.py. Keep them the same, except for single blank lines here. */}
 
-Add image search to your app. A user who types "airplane" gets an aerial photo of an airfield and the part of it where the planes are, even though each plane is tiny. This is the backend for that search, with an API your app can call.
+CLIP shrinks every image to 224x224 pixels before it embeds it, so a plane in an aerial photo all but disappears. This backend also indexes each image in overlapping tiles at full resolution. A search for "airplane" then matches the tiles with planes in them, and returns their coordinates so your app can highlight or crop the spot.
 
 ## Prerequisites
 

@@ -1,11 +1,11 @@
 ---
 title: 'Build an image API'
-description: "Give your app a processed version of every photo its users upload."
+description: "Add a thumbnail, a caption or any other processing step later, and Pixeltable fills it in for the photos you already have."
 ---
 
 {/* The code matches quickstarts/hosted-table.mdx and the quickstart in the Cloud dashboard (pixeltable-cloud, dashboard-quick-start.ts). Keep them the same. */}
 
-When users upload photos, your app needs more than the original: a thumbnail, a caption, a cleaned-up version. This backend makes it for every photo as it arrives and returns it to your app. The example makes an 8-color version. Yours could use any image function or AI model.
+The processing an app does on uploads keeps changing: first a thumbnail, then a caption, then a new size. Each change means processing the new uploads and going back over the old ones. Here, each result is a column. Add a column, and Pixeltable computes it for the photos you already have and for every new one. This example starts with an 8-color version, behind an insert endpoint and a list endpoint.
 
 ## Prerequisites
 

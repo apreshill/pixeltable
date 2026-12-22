@@ -1,11 +1,11 @@
 ---
 title: 'Index a PDF library'
-description: "Let your users search PDFs and land on the right page."
+description: "Search the charts and diagrams that text extraction misses, and get page numbers you can cite."
 ---
 
 {/* The starter code is copied from docs/readme-examples/pdf_app.py. Keep them the same, except for single blank lines here. */}
 
-Add document search to your app. A user who types "quarterly earnings" gets the pages of a stock report that cover it, not just the file. This is the backend for that search, with an API your app can call.
+Extract the text from a PDF and you lose its charts and diagrams. This backend indexes every page twice, as sentences and as an image, so one query searches both. Each match has a page number, so your app can link to the source or an LLM can cite it.
 
 ## Prerequisites
 

@@ -1,11 +1,11 @@
 ---
 title: 'Index a video database'
-description: "Let your users search videos by what people say or what's on screen."
+description: "Search speech and visuals with one query, on an index that stays correct when videos change or get deleted."
 ---
 
 {/* The starter code is copied from docs/readme-examples/video_app.py. Keep them the same, except for single blank lines here. */}
 
-Add video search to your app. A user who types "traffic" gets a street scene, even though no one in it speaks. A user who types "happy memories" gets the interview where someone talks about them. This is the backend for that search, with an API your app can call.
+One video becomes a transcript, dozens of sentences, a frame for every second, and an embedding for each of those. When the video is replaced or deleted, all of it has to follow, or search returns results that no longer exist. Here, all of it is derived from one row in a table, so it changes when the row does. One query searches both what was said and what was shown: "traffic" finds a silent street scene, and "happy memories" finds an interview.
 
 ## Prerequisites
 

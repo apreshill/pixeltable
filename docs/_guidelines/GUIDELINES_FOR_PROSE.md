@@ -89,8 +89,9 @@ the same PR. On these pages:
 - Code blocks in the quickstarts use single blank lines, like the README, even where the source file has two.
 - `overview/quick-start.mdx` is a landing page: each card says what the reader can do with the result, then names the models.
   Page descriptions do the same: say what the reader gets, not the steps or the file count.
-  The reader is a developer adding a feature for their
-  users: "Let your users search videos", not "Find videos" or "You'll upload two videos, then search them".
+  Open with the problem that makes this hard to build,
+  specific to that page ("CLIP shrinks every image to 224x224 pixels"), then what this backend does about it. If the
+  same sentence would fit another quickstart, it's too general.
   Write for developers: no "New to Pixeltable?", "Start here" or "your first".
   `quickstarts/image-api.mdx` is the first one to do. It is local only and ends
   with three cards for what to do next. `quickstarts/hosted-table.mdx` says what Cloud is, creates a
