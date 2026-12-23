@@ -5,11 +5,9 @@ description: "Build an API that transforms every image you send it and stores th
 
 {/* The code matches examples/hosted-table.mdx and the quickstart in the Cloud dashboard (pixeltable-cloud, dashboard-quick-start.ts). Keep them the same. */}
 
-This quickstart builds an API that transforms images with a Pillow function, `quantize()`. Pixeltable stores the original and transformed images in a table, and you can retrieve the images from Python or over HTTP.
+Send the API an image, and you get back a URL for a transformed version, made with Pillow's `quantize()`. Every original and result is saved, so you can list all of your images later.
 
-The table has one column for the original image and a [computed column](/tutorials/computed-columns) for the transformed one. When you add an image, Pixeltable runs `quantize()` and stores the result in the computed column, so every image is processed, stored and retrieved the same way.
-
-You'll preview your images in the [Pixeltable dashboard](/platform/dashboard), a local web UI where you can browse tables, inspect pipelines, preview media, and debug computed columns. This is the table you'll build:
+Here are the three images you'll transform, in the local [dashboard](/platform/dashboard):
 
 <Frame>
   <img src="/images/quickstart.png" alt="The finished photos table in the dashboard: three rows, each with a title, the original photo, the quantized photo and the width" />
