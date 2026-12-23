@@ -9,7 +9,7 @@ This quickstart builds an API that transforms images with a Pillow function, `qu
 
 You define the transform as a [computed column](/tutorials/computed-columns) in your table schema, so the next image, or the next ten, are all processed, stored and retrieved the same way.
 
-You'll check the results in the [Pixeltable dashboard](/platform/dashboard), where you can compare each original with its transformed version and see the code that made it:
+You'll preview your images in the [Pixeltable dashboard](/platform/dashboard), a local web UI where you can browse tables, inspect pipelines, preview media, and debug computed columns. This is the table you'll build:
 
 <Frame>
   <img src="/images/quickstart.png" alt="The finished photos table in the dashboard: three rows, each with a title, the original photo, the quantized photo and the width" />
@@ -162,7 +162,7 @@ The `Photos` class is the table schema. You provide `title` and `photo` for each
     An app can display the transformed image from that URL.
   </Step>
   <Step title="See your table">
-    Open the dashboard to compare each photo with its transformed version:
+    Open the dashboard:
 
     ```bash
     pxt dashboard

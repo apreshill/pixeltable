@@ -85,7 +85,8 @@ the same PR. On these pages:
 - Each of these pages is complete: it downloads its own sample files and never asks the reader to supply a file, model or
   dataset. Use at least two samples in a search example, so the results show that search tells them apart. Show real
   output from a run for every step, so the reader can check their own, and say which parts will differ, such as ports
-  and URLs. Show media with a dashboard screenshot, not only as text. Then end with one sentence on what the reader has now and two or three next steps.
+  and URLs. Show media with a dashboard screenshot, not only as text. Describe
+  a feature in the words of its own docs page, such as `platform/dashboard.mdx`, not a new description. Then end with one sentence on what the reader has now and two or three next steps.
   `examples/pytorch-dataset.mdx` differs from the README example for this reason.
 - Code blocks on these pages use single blank lines, like the README, even where the source file has two.
 - There is one Quickstart, `overview/quick-start.mdx`. It is the quickstart itself, not a page of links to choose
