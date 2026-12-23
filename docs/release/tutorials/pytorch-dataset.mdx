@@ -5,7 +5,7 @@ description: "Create a scored image dataset that your training scripts and noteb
 
 {/* This is a complete version of the README example (docs/readme-examples/photos.py): it downloads its own photos and uses a pretrained model instead of the reader's. */}
 
-This example builds a training dataset from labeled photos. Pixeltable stores the photos and labels in a table and scores each photo with a PyTorch model. You then train a classifier on the photos that score above 0.8.
+This tutorial builds a training dataset from labeled photos. Pixeltable stores the photos and labels in a table and scores each photo with a PyTorch model. You then train a classifier on the photos that score above 0.8.
 
 ## Prerequisites
 
@@ -153,7 +153,7 @@ torch.save(net.state_dict(), 'classifier.pt')
     In the sidebar, open `photos`, then the `photos` table inside it. Each photo has its label and its score, in the `quality` column:
 
     <Frame>
-      <img src="/images/examples/pytorch-dataset.png" alt="The photos table in the dashboard: each row has a photo, its label and its quality score" />
+      <img src="/images/tutorials/pytorch-dataset.png" alt="The photos table in the dashboard: each row has a photo, its label and its quality score" />
     </Frame>
   </Step>
   <Step title="Train the classifier">
@@ -197,4 +197,4 @@ You now have a scored dataset and a classifier trained on the best photos in it.
 
 - [How it works](/overview/how-it-works): what happens when you change the code and run the commands again
 - [User-defined functions](/platform/udfs-in-pixeltable): run your own code or model on each row
-- [Create a hosted table](/examples/hosted-table): use a table from other machines
+- [Create a hosted table](/howto/hosted-table): use a table from other machines

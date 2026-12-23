@@ -5,7 +5,7 @@ description: "Build a search API that finds videos by what's said and what's sho
 
 {/* The starter code is copied from docs/readme-examples/video_app.py. Keep them the same, except for single blank lines here. */}
 
-This example builds a web API for searching videos. Pixeltable stores each video you upload, transcribes it, and takes a frame from every second. A search for "traffic" compares the word with the transcripts and the frames, and returns the closest matches.
+This tutorial builds a web API for searching videos. Pixeltable stores each video you upload, transcribes it, and takes a frame from every second. A search for "traffic" compares the word with the transcripts and the frames, and returns the closest matches.
 
 ## Prerequisites
 
@@ -184,7 +184,7 @@ def search_text(query: str) -> dict[str, list[dict]]:
     In the sidebar, open `video_app`, then `videos`. Play a video or its audio to compare it with the transcript. The street video has no sound, so its audio and transcript are empty:
 
     <Frame>
-      <img src="/images/examples/index-videos.png" alt="The videos table in the dashboard: each row has a video, an audio player and a transcript" />
+      <img src="/images/tutorials/index-videos.png" alt="The videos table in the dashboard: each row has a video, an audio player and a transcript" />
     </Frame>
   </Step>
   <Step title="Search">
@@ -249,5 +249,5 @@ def search_text(query: str) -> dict[str, list[dict]]:
 You now have an API that searches videos by speech and by image.
 
 - [How it works](/overview/how-it-works): what happens when you change the code and run the commands again
-- [Create a hosted table](/examples/hosted-table): use a table from other machines
+- [Create a hosted table](/howto/hosted-table): use a table from other machines
 - [Embedding indexes](/platform/embedding-indexes): use a different model for search

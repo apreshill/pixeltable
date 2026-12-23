@@ -5,7 +5,7 @@ description: "Build a search API that finds the right page in a PDF library, by 
 
 {/* The starter code is copied from docs/readme-examples/pdf_app.py. Keep them the same, except for single blank lines here. */}
 
-This example builds a web API for searching PDFs. Pixeltable stores each PDF you upload and splits it into sentences and page images. A search for "quarterly earnings" compares the words with both, and returns the closest matches with their page numbers.
+This tutorial builds a web API for searching PDFs. Pixeltable stores each PDF you upload and splits it into sentences and page images. A search for "quarterly earnings" compares the words with both, and returns the closest matches with their page numbers.
 
 ## Prerequisites
 
@@ -173,7 +173,7 @@ def search_text(query: str) -> dict[str, list[dict]]:
     In the sidebar, open `pdf_app`, then `pages`. There is one row for each of the 27 pages in the two PDFs. Click a page to enlarge it:
 
     <Frame>
-      <img src="/images/examples/index-pdfs.png" alt="The pages view in the dashboard: each row has an image of a PDF page and its page number" />
+      <img src="/images/tutorials/index-pdfs.png" alt="The pages view in the dashboard: each row has an image of a PDF page and its page number" />
     </Frame>
   </Step>
   <Step title="Search">
@@ -237,5 +237,5 @@ def search_text(query: str) -> dict[str, list[dict]]:
 You now have an API that searches PDFs and returns page numbers.
 
 - [How it works](/overview/how-it-works): what happens when you change the code and run the commands again
-- [Create a hosted table](/examples/hosted-table): use a table from other machines
+- [Create a hosted table](/howto/hosted-table): use a table from other machines
 - [Embedding indexes](/platform/embedding-indexes): use a different model for search

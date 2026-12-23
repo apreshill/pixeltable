@@ -5,7 +5,7 @@ description: "Build a search API that finds images by what's in them, including 
 
 {/* The starter code is copied from docs/readme-examples/image_app.py. Keep them the same, except for single blank lines here. */}
 
-This example builds a web API for searching images. Pixeltable stores each image you upload and divides it into smaller tiles. A search for "airplane" compares the word with the whole image and with each tile, so it can find a small plane in a large photo.
+This tutorial builds a web API for searching images. Pixeltable stores each image you upload and divides it into smaller tiles. A search for "airplane" compares the word with the whole image and with each tile, so it can find a small plane in a large photo.
 
 ## Prerequisites
 
@@ -171,7 +171,7 @@ def search_text(query: str) -> list[dict]:
     In the sidebar, open `image_app`, then `images`. Each image has the caption that BLIP wrote. Click an image to enlarge it:
 
     <Frame>
-      <img src="/images/examples/index-images.png" alt="The images table in the dashboard: each row has an image and its caption" />
+      <img src="/images/tutorials/index-images.png" alt="The images table in the dashboard: each row has an image and its caption" />
     </Frame>
   </Step>
   <Step title="Search">
@@ -222,5 +222,5 @@ def search_text(query: str) -> list[dict]:
 You now have an API that finds images, and the part of the image that matches.
 
 - [How it works](/overview/how-it-works): what happens when you change the code and run the commands again
-- [Create a hosted table](/examples/hosted-table): use a table from other machines
+- [Create a hosted table](/howto/hosted-table): use a table from other machines
 - [Embedding indexes](/platform/embedding-indexes): use a different model for search
