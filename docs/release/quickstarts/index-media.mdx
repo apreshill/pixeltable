@@ -98,7 +98,7 @@ This example builds a search API for videos. It transcribes each video with [Whi
 
 The API you build and serve with Pixeltable has two endpoints:
 
-- `/videos` stores an uploaded video and indexes it in the background, so users of your app don't have to wait.
+- `/videos` stores an uploaded video and indexes it, so it's ready to search when the request returns.
 - `/search` takes a text query and returns the closest sentences and frames, so your app can show users which videos match.
 
 ### Starter code
@@ -175,8 +175,8 @@ This is the whole app. Copy it into `video_app.py`:
 
   api = FastAPIRouter()
 
-  # POST /videos stores the upload and returns a job URL; Pixeltable computes the rest in the background
-  api.add_insert_route(Videos, path='/videos', uploadfile_inputs=[Videos.video], outputs=[Videos.id], background=True)
+  # POST /videos stores the upload and indexes it, then returns its id
+  api.add_insert_route(Videos, path='/videos', uploadfile_inputs=[Videos.video], outputs=[Videos.id])
 
   app = FastAPI()
   app.include_router(api)
@@ -194,29 +194,21 @@ This is the whole app. Copy it into `video_app.py`:
   ```
 </Accordion>
 
-In this file:
-
-- **`Videos`** also checks every file you upload. If the file isn't a video that opens, it isn't stored, and the upload's `job_url` returns the error. Pixeltable generates the `id` for each video.
-- **`audio`** and **`transcript`** are [computed columns](/tutorials/computed-columns). Each one is a function call whose result is saved in the table, so Whisper runs once per video and not on every search.
-- **`Sentences`** and **`Frames`** are [views](/platform/views), which are tables that Pixeltable fills in from another table. Here, they split each video into one row per sentence and one row per frame, so a search can match a single moment in a long video. When you add, change or delete a video, its sentences and frames follow.
-- **`clip_embed`** is the CLIP model that turns each sentence and frame into an embedding.
-- **`__indexes__`** adds an [embedding index](/platform/embedding-indexes) to a column, which lets you search it by similarity. Pixeltable embeds every new row when it's added.
-- **`api`** is the router that defines the upload [endpoint](/howto/deployment/serving), `/videos`. With `background=True`, it responds right away with a URL for checking progress, while the video is transcribed and indexed in the background.
-- **`app`** is a FastAPI app that includes the router. `search_text()` is an ordinary FastAPI handler for `/search`, so you can change what it returns.
-
 The functions called through `pxtf` are built-in UDFs (user-defined functions). You can replace them with any [UDF](/platform/udfs-in-pixeltable) that returns the right type, such as:
 
 - **A built-in [integration](/integrations/frameworks)** with an AI provider.
 - **Your own Python function**, decorated with `@pxt.udf`.
 
+[Computed columns](/tutorials/computed-columns) can build on other computed columns. You can create an arbitrarily complex DAG, and Pixeltable will automatically parallelize the execution based on the dependencies implicit in the DAG.
+
 ### Run it
 
-The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was installed with the library. Run the commands in your terminal, from the `my-pxt-media-search` folder.
+Installing Pixeltable also installed its [CLI](/platform/cli), `pxt`. Run the commands below in your terminal, from the `my-pxt-media-search` folder.
 
 <Accordion title="Expand for the steps to run the video example" icon="terminal">
   <Steps>
     <Step title="Create the tables">
-      `video_app.py` describes the `videos` table and its two views, but they don't exist yet. Run two commands:
+      `video_app.py` defines the schemas. These two commands set up the project and create an empty `videos` table and its two [views](/platform/views) with those schemas:
 
       - **`pxt init`** saves the project settings.
       - **`pxt schema update`** creates the table and views in a local database.
@@ -269,7 +261,7 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
                                  model='base.en')
       ```
 
-      The [Pixeltable dashboard](/platform/dashboard), a local web UI, shows the same table, and you can leave it open in your browser to view your schema and data as you work:
+      The [Pixeltable dashboard](/platform/dashboard), a local web UI, shows the same table, and you can leave it open in your browser to view the table's schema and data as you work:
 
       ```bash
       pxt dashboard
@@ -282,7 +274,7 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
       </Frame>
     </Step>
     <Step title="Download sample videos">
-      The table has a schema but no data rows yet. Download two videos that you'll upload through the API, so that you have something to search. One is a one-minute interview (6.2 MB), and the other is a short street scene with no sound (6.1 MB):
+      The `videos` table is empty. Download two videos that you'll upload through the API, so that you have something to search. One is a one-minute interview (6.2 MB), and the other is a short street scene with no sound (6.1 MB):
 
       ```bash wrap
       curl -L -o interview.mp4 https://raw.githubusercontent.com/pixeltable/pixeltable/release/docs/resources/audio-transcription-demo/Lex-Fridman-Podcast-430-Excerpt-0.mp4
@@ -317,25 +309,13 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
       curl -F video=@street.mp4 http://127.0.0.1:8000/videos
       ```
 
-      Each request returns right away, with a `job_url` for checking on that video:
+      Each request returns when that video is ready to search, with its `id` in the table:
 
       ```json Response wrap
-      {"id": "e4464140...", "job_url": "http://127.0.0.1:8000/_pxt/jobs/e4464140..."}
+      {"id": "01a2a449-..."}
       ```
 
-      Copy the whole `job_url` from your first response, and paste it in place of `YOUR_JOB_URL`:
-
-      ```bash
-      curl "YOUR_JOB_URL"
-      ```
-
-      Repeat the command until `status` changes from `pending` to `done`, then do the same with the `job_url` from your second response:
-
-      ```json Response wrap
-      {"status": "done", "error": null, "error_detail": null, "result": {"id": "01a2a449-..."}}
-      ```
-
-      The `id` in `result` is the video's `id` in the table, which you'll see again in the search results. A job's URL stops working about a minute after it returns `done`.
+      Every upload is [type-checked](/platform/type-system). If a file fails the check, the request returns an error.
 
       Refresh the dashboard to see both videos. Play a video or its audio to compare it with the transcript. The street video has no sound, so its `audio` and `transcript` are empty:
 
@@ -357,25 +337,31 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
        "frames": [{"id": "01a2a449-47d8-...", "sim": 0.267}, ...]}
       ```
 
+      These are the five frames, closest match first:
+
+      <Frame>
+        <img src="/images/examples/index-videos-search.png" alt="Five frames of a busy city street, full of cars and motorbikes" />
+      </Frame>
+
       Then search for something said in the interview:
 
       ```bash wrap
-      curl "http://127.0.0.1:8000/search?query=happy%20memories"
+      curl "http://127.0.0.1:8000/search?query=how%20do%20memories%20affect%20happiness"
       ```
 
-      The closest sentences are from the interview:
+      The closest sentence is from the interview, where one speaker says "our memories could be a source of happiness":
 
       ```json Response wrap
-      {"sentences": [{"id": "01a2a449-2fe0-...", "sim": 0.914}, ...],
+      {"sentences": [{"id": "01a2a449-2fe0-...", "sim": 0.899}, ...],
        "frames": [...]}
       ```
 
       In the response:
 
-      - **`id`** is the video that the sentence or frame comes from.
-      - **`sim`** is the similarity between the query and the match. The closest match is first in each list.
+      - **`id`** is the matching video.
+      - **`sim`** is how close the match is. Higher is closer.
 
-      The results don't include a timestamp. Compare scores only within a list, because CLIP scores a sentence higher than an image for the same query.
+      Sentence scores and frame scores aren't comparable: CLIP scores text higher than images.
     </Step>
   </Steps>
 </Accordion>
@@ -413,7 +399,7 @@ This example builds a search API for PDFs. It indexes every sentence in a PDF, a
 
 The API you build and serve with Pixeltable has two endpoints:
 
-- `/documents` stores an uploaded PDF and indexes it in the background, so users of your app don't have to wait.
+- `/documents` stores an uploaded PDF and indexes it, so it's ready to search when the request returns.
 - `/search` takes a text query and returns the closest sentences and pages, so your app can show users which PDFs match, and on which page.
 
 This is the list of pages you'll build from your PDFs, in the [Pixeltable dashboard](/platform/dashboard), a local web UI where you can check your progress as you go. The schema is at the top, and the data is below, with one row per page:
@@ -488,10 +474,8 @@ This is the whole app. Copy it into `pdf_app.py`:
 
   api = FastAPIRouter()
 
-  # POST /documents stores the upload and returns a job URL; Pixeltable computes the rest in the background
-  api.add_insert_route(
-      Documents, path='/documents', uploadfile_inputs=[Documents.doc], outputs=[Documents.id], background=True
-  )
+  # POST /documents stores the upload and indexes it, then returns its id
+  api.add_insert_route(Documents, path='/documents', uploadfile_inputs=[Documents.doc], outputs=[Documents.id])
 
   app = FastAPI()
   app.include_router(api)
@@ -509,28 +493,21 @@ This is the whole app. Copy it into `pdf_app.py`:
   ```
 </Accordion>
 
-In this file:
-
-- **`Documents`** also checks every file you upload. If the file isn't a PDF that opens, it isn't stored, and the upload's `job_url` returns the error. Pixeltable generates the `id` for each PDF. The `id` is a [computed column](/tutorials/computed-columns): a function call whose result is saved in the table.
-- **`Chunks`** and **`Pages`** are [views](/platform/views), which are tables that Pixeltable fills in from another table. Here, they split each PDF into one row per sentence and one row per page image, so a search can tell you which page matched. When you add, change or delete a PDF, its sentences and pages follow.
-- **`clip_embed`** is the CLIP model that turns each sentence and page image into an embedding.
-- **`__indexes__`** adds an [embedding index](/platform/embedding-indexes) to a column, which lets you search it by similarity. Pixeltable embeds every new row when it's added.
-- **`api`** is the router that defines the upload [endpoint](/howto/deployment/serving), `/documents`. With `background=True`, it responds right away with a URL for checking progress, while the PDF is split and indexed in the background.
-- **`app`** is a FastAPI app that includes the router. `search_text()` is an ordinary FastAPI handler for `/search`, so you can change what it returns.
-
 The functions called through `pxtf` are built-in UDFs (user-defined functions). You can replace them with any [UDF](/platform/udfs-in-pixeltable) that returns the right type, such as:
 
 - **A built-in [integration](/integrations/frameworks)** with an AI provider.
 - **Your own Python function**, decorated with `@pxt.udf`.
 
+[Computed columns](/tutorials/computed-columns) can build on other computed columns. You can create an arbitrarily complex DAG, and Pixeltable will automatically parallelize the execution based on the dependencies implicit in the DAG.
+
 ### Run it
 
-The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was installed with the library. Run the commands in your terminal, from the `my-pxt-media-search` folder.
+Installing Pixeltable also installed its [CLI](/platform/cli), `pxt`. Run the commands below in your terminal, from the `my-pxt-media-search` folder.
 
 <Accordion title="Expand for the steps to run the PDF example" icon="terminal">
   <Steps>
     <Step title="Create the tables">
-      `pdf_app.py` describes the `documents` table and its two views, but they don't exist yet. Run two commands:
+      `pdf_app.py` defines the schemas. These two commands set up the project and create an empty `documents` table and its two [views](/platform/views) with those schemas:
 
       - **`pxt init`** saves the project settings.
       - **`pxt schema update`** creates the table and views in a local database.
@@ -579,7 +556,7 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
       doc          Document
       ```
 
-      The dashboard shows the same table, and you can leave it open in your browser to view your schema and data as you work:
+      The dashboard shows the same table, and you can leave it open in your browser to view the table's schema and data as you work:
 
       ```bash
       pxt dashboard
@@ -592,7 +569,7 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
       </Frame>
     </Step>
     <Step title="Download sample PDFs">
-      The table has a schema but no data rows yet. Download two PDFs that you'll upload through the API, so that you have something to search. One is a stock report about Amazon (207 KB), and the other is a research paper about deep learning (4.5 MB):
+      The `documents` table is empty. Download two PDFs that you'll upload through the API, so that you have something to search. One is a stock report about Amazon (207 KB), and the other is a research paper about deep learning (4.5 MB):
 
       ```bash wrap
       curl -L -o report.pdf https://raw.githubusercontent.com/pixeltable/pixeltable/release/docs/resources/rag-demo/Jefferson-Amazon.pdf
@@ -627,25 +604,13 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
       curl -F doc=@paper.pdf http://127.0.0.1:8001/documents
       ```
 
-      Each request returns right away, with a `job_url` for checking on that PDF:
+      Each request returns when that PDF is ready to search, with its `id` in the table:
 
       ```json Response wrap
-      {"id": "1fdb467a...", "job_url": "http://127.0.0.1:8001/_pxt/jobs/1fdb467a..."}
+      {"id": "01a2a449-..."}
       ```
 
-      Copy the whole `job_url` from your first response, and paste it in place of `YOUR_JOB_URL`:
-
-      ```bash
-      curl "YOUR_JOB_URL"
-      ```
-
-      Repeat the command until `status` changes from `pending` to `done`, then do the same with the `job_url` from your second response:
-
-      ```json Response wrap
-      {"status": "done", "error": null, "error_detail": null, "result": {"id": "01a2a449-..."}}
-      ```
-
-      The `id` in `result` is the PDF's `id` in the table, which you'll see again in the search results. A job's URL stops working about a minute after it returns `done`.
+      Every upload is [type-checked](/platform/type-system). If a file fails the check, the request returns an error.
 
       In the dashboard sidebar, open `pages` to see one row for each of the 27 pages in the two PDFs. Click a page to enlarge it:
 
@@ -667,6 +632,12 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
        "pages": [{"id": "01a2a449-f2d2-...", "page": 1, "sim": 0.319}, ...]}
       ```
 
+      These are the five pages, closest match first:
+
+      <Frame>
+        <img src="/images/examples/index-pdfs-search.png" alt="Five pages of the stock report, with charts and tables about earnings, cash flow and valuation" />
+      </Frame>
+
       Then search for a topic in the research paper:
 
       ```bash wrap
@@ -682,11 +653,11 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
 
       In the response:
 
-      - **`id`** is the PDF that the sentence or page comes from.
-      - **`page`** is the page number, starting at 0.
-      - **`sim`** is the similarity between the query and the match. The closest match is first in each list.
+      - **`id`** is the matching PDF.
+      - **`page`** is the matching page, counting from 0.
+      - **`sim`** is how close the match is. Higher is closer.
 
-      Compare scores only within a list, because CLIP scores a sentence higher than an image for the same query.
+      Sentence scores and page scores aren't comparable: CLIP scores text higher than images.
 
       When you try your own files, upload only PDFs. Other document formats fail, because Pixeltable renders page images only for PDFs.
     </Step>
@@ -726,7 +697,7 @@ This example builds a search API for images. It captions each image with [BLIP](
 
 The API you build and serve with Pixeltable has two endpoints:
 
-- `/images` stores an uploaded image and indexes it in the background, so users of your app don't have to wait.
+- `/images` stores an uploaded image and indexes it, so it's ready to search when the request returns.
 - `/search` takes a text query and returns the closest images and tiles, so your app can show users which images match, and which part of each one.
 
 This is the database table you'll build, in the [Pixeltable dashboard](/platform/dashboard), a local web UI where you can check your progress as you go. The schema is at the top, with the code that computes `caption`, and the data is below:
@@ -797,8 +768,8 @@ This is the whole app. Copy it into `image_app.py`:
 
   api = FastAPIRouter()
 
-  # POST /images stores the upload and returns a job URL; Pixeltable computes the rest in the background
-  api.add_insert_route(Images, path='/images', uploadfile_inputs=[Images.image], outputs=[Images.id], background=True)
+  # POST /images stores the upload and indexes it, then returns its id
+  api.add_insert_route(Images, path='/images', uploadfile_inputs=[Images.image], outputs=[Images.id])
 
   app = FastAPI()
   app.include_router(api)
@@ -818,29 +789,21 @@ This is the whole app. Copy it into `image_app.py`:
   ```
 </Accordion>
 
-In this file:
-
-- **`Images`** also checks every file you upload. If the file isn't an image that opens, it isn't stored, and the upload's `job_url` returns the error. Pixeltable generates the `id` for each image.
-- **`caption`** is a [computed column](/tutorials/computed-columns): a function call whose result is saved in the table, so BLIP runs once per image and not on every search. Search results include the caption, but searches don't look in it.
-- **`Tiles`** is a [view](/platform/views), which is a table that Pixeltable fills in from another table. Here, it splits each image into one row per tile. CLIP shrinks every image to 224x224 pixels, so a small object is lost in a large photo but stays visible in a tile. When you add, change or delete an image, its tiles follow.
-- **`clip_embed`** is the CLIP model that turns each image and tile into an embedding.
-- **`__indexes__`** adds an [embedding index](/platform/embedding-indexes) to a column, which lets you search it by similarity. Pixeltable embeds every new row when it's added.
-- **`api`** is the router that defines the upload [endpoint](/howto/deployment/serving), `/images`. With `background=True`, it responds right away with a URL for checking progress, while the photo is captioned and indexed in the background.
-- **`app`** is a FastAPI app that includes the router. `search_text()` is an ordinary FastAPI handler for `/search`, so you can change what it returns.
-
 The functions called through `pxtf` are built-in UDFs (user-defined functions). You can replace them with any [UDF](/platform/udfs-in-pixeltable) that returns the right type, such as:
 
 - **A built-in [integration](/integrations/frameworks)** with an AI provider.
 - **Your own Python function**, decorated with `@pxt.udf`.
 
+[Computed columns](/tutorials/computed-columns) can build on other computed columns. You can create an arbitrarily complex DAG, and Pixeltable will automatically parallelize the execution based on the dependencies implicit in the DAG.
+
 ### Run it
 
-The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was installed with the library. Run the commands in your terminal, from the `my-pxt-media-search` folder.
+Installing Pixeltable also installed its [CLI](/platform/cli), `pxt`. Run the commands below in your terminal, from the `my-pxt-media-search` folder.
 
 <Accordion title="Expand for the steps to run the image example" icon="terminal">
   <Steps>
     <Step title="Create the tables">
-      `image_app.py` describes the `images` table and its `tiles` view, but they don't exist yet. Run two commands:
+      `image_app.py` defines the schemas. These two commands set up the project and create an empty `images` table and its `tiles` [view](/platform/views) with those schemas:
 
       - **`pxt init`** saves the project settings.
       - **`pxt schema update`** creates the table and view in a local database.
@@ -894,7 +857,7 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
                                   model_id='...')
       ```
 
-      The dashboard shows the same table, and you can leave it open in your browser to view your schema and data as you work:
+      The dashboard shows the same table, and you can leave it open in your browser to view the table's schema and data as you work:
 
       ```bash
       pxt dashboard
@@ -907,7 +870,7 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
       </Frame>
     </Step>
     <Step title="Download sample photos">
-      The table has a schema but no data rows yet. Download two photos that you'll upload through the API, so that you have something to search. One is an airfield (7.7 MB), and the other is a solar farm (1.7 MB):
+      The `images` table is empty. Download two photos that you'll upload through the API, so that you have something to search. One is an airfield (7.7 MB), and the other is a solar farm (1.7 MB):
 
       ```bash wrap
       curl -L -o airfield.jpg https://raw.githubusercontent.com/pixeltable/pixeltable/release/docs/resources/images/amarg-boneyard.jpg
@@ -948,25 +911,13 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
       curl -F image=@solar.jpg http://127.0.0.1:8002/images
       ```
 
-      Each request returns right away, with a `job_url` for checking on that photo:
+      Each request returns when that photo is ready to search, with its `id` in the table:
 
       ```json Response wrap
-      {"id": "6a7b0e34...", "job_url": "http://127.0.0.1:8002/_pxt/jobs/6a7b0e34..."}
+      {"id": "01a2a44a-..."}
       ```
 
-      Copy the whole `job_url` from your first response, and paste it in place of `YOUR_JOB_URL`:
-
-      ```bash
-      curl "YOUR_JOB_URL"
-      ```
-
-      Repeat the command until `status` changes from `pending` to `done`, then do the same with the `job_url` from your second response:
-
-      ```json Response wrap
-      {"status": "done", "error": null, "error_detail": null, "result": {"id": "01a2a44a-..."}}
-      ```
-
-      The `id` in `result` is the photo's `id` in the table, which you'll see again in the search results. A job's URL stops working about a minute after it returns `done`.
+      Every upload is [type-checked](/platform/type-system). If a file fails the check, the request returns an error.
 
       Refresh the dashboard to see both photos, with the captions that BLIP wrote. Click a photo to enlarge it:
 
@@ -978,23 +929,29 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
       Both photos are indexed, so an app can now search them. This request looks for something in the airfield photo:
 
       ```bash wrap
-      curl "http://127.0.0.1:8002/search?query=airplane"
+      curl "http://127.0.0.1:8002/search?query=parked%20airplanes"
       ```
 
       The response combines the five closest tiles with the closest whole images. The first five matches are tiles of the airfield photo, and the whole photo comes after them, because each plane is so small in it:
 
       ```json Response wrap
-      [{"id": "01a2a44a-8d95-...", "caption": "a large airport with many planes parked in it", "tile_box": [896, 2240, 1408, 2752], "sim": 0.266},
+      [{"id": "01a2a44a-8d95-...", "caption": "a large airport with many planes parked in it", "tile_box": [896, 896, 1408, 1408], "sim": 0.331},
        ...,
-       {"id": "01a2a44a-8d95-...", "caption": "a large airport with many planes parked in it", "sim": 0.218},
+       {"id": "01a2a44a-8d95-...", "caption": "a large airport with many planes parked in it", "sim": 0.298},
        ...]
       ```
 
+      These are the five tiles, closest match first:
+
+      <Frame>
+        <img src="/images/examples/index-images-search.png" alt="Five tiles cut from the airfield photo, each showing rows of parked airplanes" />
+      </Frame>
+
       In the response:
 
-      - **`id`** is the image that matched, or that the tile comes from.
+      - **`id`** is the matching image.
       - **`tile_box`** is the tile's position in the image, in pixels: left, top, right, bottom.
-      - **`sim`** is the similarity between the query and the match. The closest match is first.
+      - **`sim`** is how close the match is. Higher is closer.
     </Step>
   </Steps>
 </Accordion>

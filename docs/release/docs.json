@@ -38,7 +38,6 @@
               },
               {
                 "group": "Build with coding agents",
-                "expanded": true,
                 "pages": [
                   "overview/building-pixeltable-with-llms",
                   "resources/ai-skills"
@@ -46,7 +45,6 @@
               },
               {
                 "group": "Understanding Pixeltable",
-                "expanded": true,
                 "pages": [
                   "platform/type-system",
                   "overview/why-pixeltable",

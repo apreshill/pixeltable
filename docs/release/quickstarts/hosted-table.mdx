@@ -1,6 +1,6 @@
 ---
 title: 'Create a hosted table'
-description: "Build a cloud database that your team and apps can read and write at the same time."
+description: "Build a cloud database that your team, apps and agents can read and write at the same time."
 ---
 
 {/* The steps follow the quickstart in the Cloud dashboard (pixeltable-cloud, DashboardQuickStart.tsx). The finished app.py matches overview/quick-start.mdx. Keep them the same. */}
@@ -13,7 +13,7 @@ This quickstart builds a database table in [Pixeltable Cloud](/cloud) that trans
 
 In this quickstart, Pixeltable Cloud:
 
-- **Stores** your table where your team and apps can read and write it.
+- **Stores** your table where your team, apps and agents can read and write it.
 - **Runs** the table's functions and models on every row, old and new.
 - **Builds** a runtime with your code and the Python packages it needs.
 - **Serves** your API at a public URL.
@@ -104,16 +104,9 @@ class Photos(TableModel, name='photos'):
     photo: pxt.Image
 ```
 
-The type of each column is also a check on your data. Every time you insert rows, Pixeltable checks that:
-
-- **Each `title` is a string.** A row with no title fails too. To allow it, declare the column as `pxt.String | None`.
-- **Each `photo` is an image that opens.**
-
-If any row fails a check, you get an error and none of the rows are stored.
-
 ## Run it
 
-The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was installed with the library. Run the commands in your terminal, from the `my-pxt-hosted-table` folder.
+Installing Pixeltable also installed its [CLI](/platform/cli), `pxt`. Run the commands below in your terminal, from the `my-pxt-hosted-table` folder.
 
 <Steps>
   <Step title="Sign in">
@@ -131,7 +124,7 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
     Your organization already has a hosted database called `main`, and its address is `pxt://your-org:main`. **In all the commands and code below, replace `your-org` with your organization's name.**
   </Step>
   <Step title="Create the table">
-    `app.py` describes the `photos` table, but the table doesn't exist yet. Run two commands:
+    `app.py` defines the schema. These two commands set up the project and create an empty `photos` table with that schema:
 
     - **`pxt init`** saves the project settings.
     - **`pxt schema update`** creates the table in your hosted database.
@@ -150,7 +143,7 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
     The [Cloud dashboard](https://www.pixeltable.com/dashboard) shows the same table, and you can leave it open in your browser as you work. Open your organization, then the `main` database, then **Catalog**, then `photos`.
   </Step>
   <Step title="Insert photos">
-    The table has a schema but no data rows yet. To insert two rows, start Python in the same terminal:
+    The `photos` table is empty. To insert two rows, start Python in the same terminal:
 
     ```bash
     python
@@ -169,12 +162,14 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
     photos.collect()
     ```
 
+    Every insert is [type-checked](/platform/type-system).
+
     The last line prints both rows. Type `exit()` to leave Python.
 
     Refresh the dashboard and open the **Sample** tab to see the photos.
   </Step>
   <Step title="Add the transformation">
-    Next, you'll add two [computed columns](/tutorials/computed-columns). Each one is a function call on `photo` whose result is saved in the table:
+    Next, you'll add two [computed columns](/tutorials/computed-columns). Each one is a function call on `photo`:
 
     - **`quantized`** is the photo in 8 colors.
     - **`width`** is the width of the original photo in pixels.
@@ -196,7 +191,7 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
         width = pxtf.image.width(photo)
     ```
 
-    Then update the table:
+    Then apply the new schema to the table:
 
     ```bash
     pxt schema update app.py pxt://your-org:main
@@ -253,7 +248,7 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
       ```
     </Accordion>
 
-    `app.py` is now the same file as in [Create an image processing API](/overview/quick-start#starter-code), which explains each part.
+    `app.py` is now the same file as in [Create an image processing API](/overview/quick-start#starter-code).
   </Step>
   <Step title="Build the runtime and start the service">
     Your hosted database already has Pixeltable and its built-in functions, which is all the table needed. To serve the endpoints, Pixeltable Cloud also needs your project. These commands build the runtime, the Python environment that your code runs in, and start the endpoints there:
@@ -268,7 +263,7 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
     - **`pxt db update`** uploads your project and builds the runtime. The first build takes about 5 minutes.
       - **`--add-config-entry`** adds the hosted database's address to your project settings, in `pixeltable.toml` or `pyproject.toml`.
       - **`-f`** skips the confirmation prompt.
-    - **`pxt schema update`** applies any changes to the table. You've only added endpoints, so it prints `catalog is up to date`.
+    - **`pxt schema update`** applies any schema changes to the table. You've only added endpoints, so it prints `catalog is up to date`.
     - **`pxt service update`** starts the endpoints, which takes a minute or two.
     - **`pxt service list`** prints their URL.
 
@@ -347,7 +342,7 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
 
 ## Wrap up
 
-You now have a hosted table that you, your teammates and your apps can read and write from any machine. You can:
+You now have a hosted table that your team, apps and agents can read and write from any machine. You can:
 
 - Insert your own photos by changing the titles and URLs in the `photos.insert()` code. In place of a URL, you can use the path to a file on your machine, and Pixeltable uploads it.
 - Read the photos and their transformed versions in your own scripts and notebooks, with `pxt.get_table()` and the table's address, `pxt://your-org:main/photos`.
@@ -377,7 +372,7 @@ On the free plan, a database that goes unused for a few days stops, and its serv
     Create temporary links to the stored photos that your users can open without an account.
   </Card>
   <Card title="Run an AI model on the images" icon="microchip" href="/cloud#add-provider-secrets">
-    Save your model provider's API key in Pixeltable Cloud, so your table can call the model.
+    Save your model provider's API key in Pixeltable Cloud, so your computed columns can call the model.
   </Card>
   <Card title="Update the hosted app" icon="rotate" href="/cloud#what-to-run-after-a-change">
     Find the commands to run after you change a function, a column or a setting.

@@ -126,27 +126,20 @@ api.add_insert_route(
 api.add_query_route(path='/list', query=all_photos)
 ```
 
-In this file:
-
-- **`Photos`** also checks every row you insert. Each `title` must be a string, and each `photo` must be an image that opens. If any row fails, you get an error and none of the rows are stored.
-- **`quantized`** and **`width`** are [computed columns](/tutorials/computed-columns). Each one is a function call on `photo` whose result is saved in the table. Pixeltable evaluates both when a row is inserted or its `photo` changes.
-- **`all_photos()`** is a [query](/tutorials/queries-and-expressions) that returns the title and quantized image from every row.
-- **`api`** is the router that defines the [API endpoints](/howto/deployment/serving).
-  - **`/insert`** adds a row to the table.
-  - **`/list`** runs the query.
-
-Like `quantize()`, `convert()` and `width()` are built-in UDFs that wrap Pillow. A computed column can use any [UDF](/platform/udfs-in-pixeltable), such as:
+Like `quantize()`, `convert()` and `width()` are built-in UDFs that wrap Pillow. A [computed column](/tutorials/computed-columns) can use any [UDF](/platform/udfs-in-pixeltable), such as:
 
 - **A built-in [integration](/integrations/frameworks)** with an AI provider.
 - **Your own Python function**, decorated with `@pxt.udf`.
 
+Computed columns can build on other computed columns. You can create an arbitrarily complex DAG, and Pixeltable will automatically parallelize the execution based on the dependencies implicit in the DAG.
+
 ## Run it
 
-The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was installed with the library. Run the commands in your terminal, from the `my-pxt-quickstart` folder.
+Installing Pixeltable also installed its [CLI](/platform/cli), `pxt`. Run the commands below in your terminal, from the `my-pxt-quickstart` folder.
 
 <Steps>
   <Step title="Create the table">
-    `app.py` describes the `photos` table, but the table doesn't exist yet. Run two commands:
+    `app.py` defines the schema. These two commands set up the project and create an empty `photos` table with that schema:
 
     - **`pxt init`** saves the project settings.
     - **`pxt schema update`** creates the table in a local database.
@@ -194,7 +187,7 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
     width        Int           width(photo)
     ```
 
-    The dashboard shows the same table, and you can leave it open in your browser to view your schema and data as you work:
+    The dashboard shows the same table, and you can leave it open in your browser to view the table's schema and data as you work:
 
     ```bash
     pxt dashboard
@@ -207,7 +200,7 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
     </Frame>
   </Step>
   <Step title="Insert photos">
-    The table has a schema but no data rows yet. You can add them through the API or directly from Python. Here, we'll use a Python script to insert two rows.
+    The `photos` table is empty. You can add rows through the API or directly from Python. Here, we'll use a Python script to insert two rows.
 
     Create a file named `insert_photos.py`:
 
@@ -248,6 +241,8 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
     0    Clover   1024
     1  Starfish    962
     ```
+
+    Every insert is [type-checked](/platform/type-system).
 
     Refresh the dashboard to see both rows, with the computed `quantized` image and `width`. Click an image to enlarge it:
 

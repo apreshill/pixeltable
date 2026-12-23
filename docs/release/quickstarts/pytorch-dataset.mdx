@@ -13,8 +13,8 @@ This quickstart builds a curated image dataset for training a [PyTorch](https://
 
 You can use the same four steps to build a training set from your own images:
 
-- **Score** each image with a Python function, such as a model, an LLM call or your own metric.
-- **Save** the score as a column, next to the image and its label.
+- **Score** each image with a [Python function](/platform/udfs-in-pixeltable), such as a model, an LLM call or your own metric.
+- **Save** the score as a [column](/tutorials/computed-columns), next to the image and its label.
 - **Select** the images to train on with a query.
 - **Train** on the query's results, as a PyTorch [`IterableDataset`](https://docs.pytorch.org/docs/stable/data.html#torch.utils.data.IterableDataset).
 
@@ -100,7 +100,7 @@ New-Item photos.py
 ```
 </CodeGroup>
 
-This is the table and the scoring model. Copy it into `photos.py`:
+This is the table's schema and the scoring model. Copy it into `photos.py`:
 
 ```python photos.py wrap
 import PIL.Image
@@ -128,20 +128,13 @@ class Photos(TableModel, name='photos'):
     quality = rate_quality(pxtf.image.convert(image, mode='RGB'))
 ```
 
-In this file:
-
-- **`rate_quality()`** is a [UDF](/platform/udfs-in-pixeltable) (user-defined function), your own Python function that Pixeltable can run on each row. It scores up to 32 photos at a time and returns the model's highest softmax probability for each one, from 0 to 1. To use your own metric, change this function.
-- **`Photos`** also checks every photo you insert. If any file isn't an image that opens, you get an error and none of the rows are stored.
-- **`quality`** is a [computed column](/tutorials/computed-columns), a function call on `image` whose result is saved in the table. Pixeltable evaluates it when a row is inserted or its `image` changes.
-- **`convert()`** is a [built-in UDF](/sdk/latest/image) that wraps Pillow. It makes every photo RGB, which ResNet-18 needs.
-
 ## Run it
 
-The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was installed with the library. Run the commands in your terminal, from the `my-pxt-photo-dataset` folder.
+Installing Pixeltable also installed its [CLI](/platform/cli), `pxt`. Run the commands below in your terminal, from the `my-pxt-photo-dataset` folder.
 
 <Steps>
   <Step title="Create the table">
-    `photos.py` describes the `photos` table, but the table doesn't exist yet. Run two commands:
+    `photos.py` defines the schema. These two commands set up the project and create an empty `photos` table with that schema:
 
     - **`pxt init`** saves the project settings.
     - **`pxt schema update`** creates the table in a local database.
@@ -188,7 +181,7 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
                         mode='RGB'))
     ```
 
-    The dashboard shows the same table, and you can leave it open in your browser to view your schema and data as you work:
+    The dashboard shows the same table, and you can leave it open in your browser to view the table's schema and data as you work:
 
     ```bash
     pxt dashboard
@@ -201,7 +194,7 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
     </Frame>
   </Step>
   <Step title="Download the photos">
-    The table has a schema but no data rows yet. The photos come from [Imagenette](https://github.com/fastai/imagenette), a public set of photos in 10 classes. Here, we'll use a Python script to download it and list 20 photos from each class, with their labels, in `photos.csv`.
+    The `photos` table is empty. The photos come from [Imagenette](https://github.com/fastai/imagenette), a public set of photos in 10 classes. Here, we'll use a Python script to download it and list 20 photos from each class, with their labels, in `photos.csv`.
 
     Create a file named `get_photos.py`:
 
@@ -278,6 +271,8 @@ The steps below use `pxt`, the [Pixeltable CLI](/platform/cli), which was instal
     Inserted 200 rows with 0 errors in 1.05 s (189.92 rows/s)
     200 photos, 82 scored above 0.8
     ```
+
+    Every photo is [type-checked](/platform/type-system) on insert.
 
     Refresh the dashboard to see the photos, each with its label and its score in `quality`:
 
