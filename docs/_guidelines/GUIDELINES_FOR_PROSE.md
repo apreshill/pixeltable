@@ -96,7 +96,7 @@ the same PR. On these pages:
   Page descriptions say what the reader gets, not the steps or the file count.
   The reader is a developer. `examples/hosted-table.mdx`
   is the model for the others. The description names what the page builds and who or what uses it. The intro is
-  one short paragraph: what the reader sends and what they get back. Don't explain Pixeltable, tables or computed
+  one short paragraph: what the reader sends, what they get back, and what they no longer have to write. Don't explain Pixeltable, tables or computed
   columns there. Explain them under the code. Assume the
   reader has never heard of a Pixeltable table. Separate the point from the example: the point of the Quickstart
   is that a schema processes, stores and retrieves every image the same way, not that it makes 8-color photos. Don't add a list of imagined uses. Name models and explain
