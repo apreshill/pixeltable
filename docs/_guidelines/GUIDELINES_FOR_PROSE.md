@@ -92,7 +92,8 @@ the same PR. On these pages:
   The reader is a developer. `quickstarts/hosted-table.mdx`
   is the model for the others. The description and card name what they build and who or what uses it. The intro is
   one short paragraph: what the quickstart builds, what Pixeltable does in it, and what comes back. Assume the
-  reader has never heard of a Pixeltable table. Don't add a list of imagined uses. Name models and explain
+  reader has never heard of a Pixeltable table. Separate the point from the example: the point of the image API
+  is that a schema processes, stores and retrieves every image the same way, not that it makes 8-color photos. Don't add a list of imagined uses. Name models and explain
   how they work only in "Code explanation".
   Write for developers: no "New to Pixeltable?", "Start here" or "your first".
   `quickstarts/image-api.mdx` is the first one to do. It is local only and ends

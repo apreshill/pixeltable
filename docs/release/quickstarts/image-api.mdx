@@ -1,11 +1,13 @@
 ---
 title: 'Build an image API'
-description: "Build an API that your web app, mobile app and scripts can all use to add photos and get processed versions back."
+description: "Build an API that transforms every image you send it and stores the results, so you can retrieve them from Python or over HTTP."
 ---
 
 {/* The code matches quickstarts/hosted-table.mdx and the quickstart in the Cloud dashboard (pixeltable-cloud, dashboard-quick-start.ts). Keep them the same. */}
 
-This quickstart builds a web API for photos. An app sends the API a photo. Pixeltable stores the photo in a table and makes an 8-color version of it, and the API returns a link to the result.
+This quickstart builds an API that transforms images with a Pillow function, `quantize()`, and stores each result with its original. You can retrieve both from Python or over HTTP.
+
+You define the transform once, in a table schema. The next image, or the next ten, are all processed, stored and retrieved the same way. To do something else with your images, change the function.
 
 ## Prerequisites
 
@@ -41,7 +43,7 @@ Make a project folder and install Pixeltable:
 
 ## Starter code
 
-Copy this code into a file named `app.py` in `my-app`. It's the whole backend. [Computed columns](/tutorials/computed-columns) process every photo you add, a [query](/tutorials/queries-and-expressions) gets the results back, and [API endpoints](/howto/deployment/serving) connect both to your app.
+Copy this code into a file named `app.py` in `my-app`:
 
 ```python app.py
 import pixeltable as pxt
@@ -69,7 +71,9 @@ api.add_insert_route(
 api.add_query_route(path='/list', query=all_photos)
 ```
 
-A line with a colon, like `title: pxt.String`, is a column you fill in. A line with `=`, like `width = photo.width`, is a computed column, which Pixeltable fills in for every photo. `FastAPIRouter` creates the endpoints from the table and the query.
+The `Photos` class is the table schema. You provide `title` and `photo` for each image. `quantized` and `width` are [computed columns](/tutorials/computed-columns): Pixeltable runs the code after the `=` for every image and stores the result.
+
+`all_photos()` is a [query](/tutorials/queries-and-expressions) that retrieves the results. The [API endpoints](/howto/deployment/serving) use the same table, so `/insert` transforms an image and `/list` retrieves them all.
 
 ## Run it
 
@@ -104,7 +108,7 @@ A line with a colon, like `title: pxt.String`, is a column you fill in. A line w
     python insert_photos.py
     ```
 
-    You gave a title and a photo. Pixeltable computed the width and the 8-color version:
+    Pixeltable ran the schema's code on both photos and stored the results:
 
     ```text
           title  width
@@ -136,7 +140,7 @@ A line with a colon, like `title: pxt.String`, is a column you fill in. A line w
       -d '{"title": "Leaves", "photo": "https://open-images-dataset.s3.amazonaws.com/validation/3b07a2c0d5c0c789.jpg"}'
     ```
 
-    The photo is now in your table, and the response has the results. Open the `quantized` URL to see the 8-color version:
+    This photo was processed and stored like the first two. Open the `quantized` URL to see the transformed image:
 
     ```json
     {"quantized": "http://127.0.0.1:64511/_pxt/media/...", "width": 1024}
@@ -158,7 +162,7 @@ A line with a colon, like `title: pxt.String`, is a column you fill in. A line w
 
 ## Next
 
-You now have a backend that stores photos, computes results for each one, and serves them over HTTP.
+You now have an API that processes every image the same way and stores the results where Python and other apps can retrieve them.
 
 <CardGroup cols={3}>
   <Card title="Search videos" icon="video" href="/quickstarts/index-videos">
