@@ -5,7 +5,7 @@ description: "Build a search API that finds videos by what's said and what's sho
 
 {/* The starter code is copied from docs/readme-examples/video_app.py. Keep them the same, except for single blank lines here. */}
 
-Pixeltable has search built into its tables. You can index text and images, and Pixeltable updates the index whenever a row is inserted, updated or deleted. One text query can search both.
+When you insert a video, Pixeltable transcribes it, takes a frame from every second, and makes both searchable. If you delete the video, its transcript and frames are deleted too, so they stop showing up in search.
 
 ## Prerequisites
 
