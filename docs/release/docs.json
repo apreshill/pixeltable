@@ -26,15 +26,14 @@
             "group": "Getting started",
             "pages": [
               "overview/pixeltable",
-              "overview/quick-start",
               {
-                "group": "Examples",
+                "group": "Quickstarts",
+                "root": "quickstarts/overview",
                 "pages": [
-                  "examples/index-videos",
-                  "examples/index-pdfs",
-                  "examples/index-images",
-                  "examples/pytorch-dataset",
-                  "examples/hosted-table"
+                  "overview/quick-start",
+                  "quickstarts/index-media",
+                  "quickstarts/pytorch-dataset",
+                  "quickstarts/hosted-table"
                 ]
               },
               {
@@ -49,6 +48,7 @@
                 "group": "Understanding Pixeltable",
                 "expanded": true,
                 "pages": [
+                  "platform/type-system",
                   "overview/why-pixeltable",
                   "overview/how-it-works"
                 ]
@@ -331,7 +331,6 @@
           {
             "group": "Core Concepts",
             "pages": [
-              "platform/type-system",
               "tutorials/tables-and-data-operations",
               "tutorials/computed-columns",
               "platform/views",

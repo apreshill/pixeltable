@@ -36,7 +36,7 @@ Pixeltable is open source, built by the co-creators of Apache Parquet and Apache
 own PostgreSQL instance, and [Pixeltable Cloud](https://docs.pixeltable.com/cloud) runs the same code as a
 hosted service.
 
-[Quickstart →](https://docs.pixeltable.com/overview/quick-start)
+[Quickstarts →](https://docs.pixeltable.com/quickstarts/overview)
 
 ## Build with your coding agent
 
@@ -260,6 +260,8 @@ def search_text(query: str) -> dict[str, list[dict]]:
 
 We use the Pixeltable CLI to create the tables and start the local service, from the single source file we just
 authored (which you can find [here](https://github.com/pixeltable/pixeltable/blob/main/docs/readme-examples/video_app.py)):
+- `spacy download` gets the model that `string_splitter()` splits sentences with.
+- `pxt init` makes this folder a project.
 - `pxt schema update` creates the physical tables/views in the database, along with the index structures.
 - `pxt service update` starts the service
 
@@ -267,16 +269,18 @@ You need Python 3.11 or later and the `ffmpeg` command-line tool, which Whisper 
 run locally, so there's no API key to set. From the folder with `video_app.py`, run:
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -U 'pixeltable[serve]' openai-whisper transformers spacy
-python -m spacy download en_core_web_sm     # string_splitter() splits sentences with this model
-pxt init                                    # makes this folder a project
-pxt schema update video_app.py video_app    # creates the table, the two views, and their indexes
+python -m spacy download en_core_web_sm
+pxt init
+pxt schema update video_app.py video_app
 ```
 
 Then start the service. Replace `PORT` with the printed port and `talk.mp4` with your video:
 
 ```bash
-pxt service update video_app.py video_app    # starts the service and prints its URL
+pxt service update video_app.py video_app
 curl -F video=@talk.mp4 http://127.0.0.1:PORT/videos
 # {"id": "...", "job_url": "http://127.0.0.1:PORT/_pxt/jobs/..."}
 curl 'http://127.0.0.1:PORT/search?query=pricing'
@@ -399,6 +403,8 @@ def search_text(query: str) -> dict[str, list[dict]]:
 
 We use the Pixeltable CLI to create the tables and start the local service, from the single source file with the code
 above (which you can find [here](https://github.com/pixeltable/pixeltable/blob/main/docs/readme-examples/pdf_app.py)):
+- `spacy download` gets the model that `document_splitter()` splits sentences with.
+- `pxt init` makes this folder a project.
 - `pxt schema update` creates the physical tables/views in the database, along with the index structures.
 - `pxt service update` starts the service
 
@@ -406,16 +412,18 @@ You need Python 3.11 or later. CLIP runs locally, so there's no API key to set. 
 run:
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -U 'pixeltable[serve]' torch transformers spacy
-python -m spacy download en_core_web_sm     # document_splitter() splits sentences with this model
-pxt init                                    # makes this folder a project
-pxt schema update pdf_app.py pdf_app        # creates the table, the two views, and their indexes
+python -m spacy download en_core_web_sm
+pxt init
+pxt schema update pdf_app.py pdf_app
 ```
 
 Then start the service. Replace `PORT` with the printed port and `report.pdf` with your PDF:
 
 ```bash
-pxt service update pdf_app.py pdf_app    # starts the service and prints its URL
+pxt service update pdf_app.py pdf_app
 curl -F doc=@report.pdf http://127.0.0.1:PORT/documents
 # {"id": "...", "job_url": "http://127.0.0.1:PORT/_pxt/jobs/..."}
 curl 'http://127.0.0.1:PORT/search?query=revenue'
@@ -535,6 +543,7 @@ def search_text(query: str) -> list[dict]:
 
 We use the Pixeltable CLI to create the tables and start the local service, from the single source file with the code
 above (which you can find [here](https://github.com/pixeltable/pixeltable/blob/main/docs/readme-examples/image_app.py)):
+- `pxt init` makes this folder a project.
 - `pxt schema update` creates the physical tables/views in the database, along with the index structures.
 - `pxt service update` starts the service
 
@@ -542,15 +551,17 @@ You need Python 3.11 or later. BLIP and CLIP run locally, so there's no API key 
 `image_app.py`, run:
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -U 'pixeltable[serve]' torch transformers
-pxt init                                    # makes this folder a project
-pxt schema update image_app.py image_app    # creates the table, the view, and their indexes
+pxt init
+pxt schema update image_app.py image_app
 ```
 
 Then start the service. Replace `PORT` with the printed port and `photo.jpg` with your image:
 
 ```bash
-pxt service update image_app.py image_app    # starts the service and prints its URL
+pxt service update image_app.py image_app
 curl -F image=@photo.jpg http://127.0.0.1:PORT/images
 # {"id": "...", "job_url": "http://127.0.0.1:PORT/_pxt/jobs/..."}
 curl 'http://127.0.0.1:PORT/search?query=bicycle'
@@ -644,14 +655,16 @@ class Photos(TableModel, name='photos'):
 
 #### Step 2: Create the table
 
-We use the Pixeltable CLI to create the table from `photos.py`.
+We use the Pixeltable CLI to create the table from `photos.py`. `pxt init` makes this folder a project.
 
 You need Python 3.11 or later and your model in `/models/quality.pt`. From the folder with `photos.py`, run:
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -U pixeltable torch torchvision
-pxt init                              # makes this folder a project
-pxt schema update photos.py photos    # creates the table
+pxt init
+pxt schema update photos.py photos
 ```
 
 #### Step 3: Load the photos

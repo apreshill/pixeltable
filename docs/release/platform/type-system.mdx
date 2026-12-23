@@ -342,16 +342,38 @@ t.where(t.result == None).select(
   </Card>
 </CardGroup>
 
-## See also
+## Core concepts
 
-<CardGroup cols={2}>
-  <Card title="Tables & Data Operations" icon="table" href="/tutorials/tables-and-data-operations">
-    Creating and managing tables
+These tutorials show how to use the types on this page in tables, columns and queries:
+
+<CardGroup cols={3}>
+  <Card title="Tables and data operations" icon="table" href="/tutorials/tables-and-data-operations">
+    Create tables, then insert, update and delete rows.
   </Card>
-  <Card title="Computed Columns" icon="calculator" href="/tutorials/computed-columns">
-    Transform data with computed columns
+  <Card title="Computed columns" icon="calculator" href="/tutorials/computed-columns">
+    Save the result of a function or model call for every row.
   </Card>
-  <Card title="SDK Reference" icon="book" href="/sdk/latest">
-    Complete type reference
+  <Card title="Views" icon="layer-group" href="/platform/views">
+    Define a table from the rows of another table.
+  </Card>
+  <Card title="Queries and expressions" icon="magnifying-glass" href="/tutorials/queries-and-expressions">
+    Select, filter and transform data in a table.
+  </Card>
+  <Card title="UDFs" icon="code" href="/platform/udfs-in-pixeltable">
+    Use your own Python functions in columns and queries.
+  </Card>
+  <Card title="Iterators" icon="scissors" href="/platform/iterators">
+    Split documents, videos, audio and images into rows.
+  </Card>
+  <Card title="Embedding indexes" icon="compass" href="/platform/embedding-indexes">
+    Search text and media by similarity.
+  </Card>
+  <Card title="Version control and lineage" icon="clock-rotate-left" href="/platform/version-control">
+    Query earlier versions of a table and trace where its data came from.
+  </Card>
+  <Card title="External files" icon="folder-open" href="/platform/external-files">
+    Work with media files stored locally or in the cloud.
   </Card>
 </CardGroup>
+
+For every type and its options, see the [SDK reference](/sdk/latest).

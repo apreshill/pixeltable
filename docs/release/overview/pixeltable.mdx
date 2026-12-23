@@ -16,7 +16,7 @@ hosted service.
 
 Paste this into Claude Code, Codex, Cursor, or another coding agent:
 
-```text
+```text wrap
 Build a multimodal AI data app with Pixeltable. Follow https://www.pixeltable.com/get-started.md.
 ```
 
@@ -106,16 +106,16 @@ complex orchestration logic:
 Pixeltable syntax is very compact, and we can implement each of the sample applications in a single source file
 that ties together the data schema, custom logic, and services.
 
-<Card title="Index a video database" icon="video" href="/examples/index-videos" cta="View example">
-  Upload videos and search them with text queries that match both the transcript and the video frames.
+<Card title="Index a video database" icon="video" href="/quickstarts/index-media#video-search" cta="View example">
+  Build a local backend that indexes video transcripts and frames and serves a search API for them.
 </Card>
 
-<Card title="Index a PDF library" icon="file-pdf" href="/examples/index-pdfs" cta="View example">
-  Upload PDFs and search them with text queries that match both the sentences and the page images.
+<Card title="Index a PDF library" icon="file-pdf" href="/quickstarts/index-media#pdf-search" cta="View example">
+  Build a local backend that indexes PDF text and page images and serves a search API for them.
 </Card>
 
-<Card title="Index an image collection" icon="image" href="/examples/index-images" cta="View example">
-  Upload images and search them with text queries, including queries for small details.
+<Card title="Index an image collection" icon="image" href="/quickstarts/index-media#image-search" cta="View example">
+  Build a local backend that indexes images in enough detail to find small objects and serves a search API for them.
 </Card>
 
 [HTTP serving](/howto/deployment/serving) covers routes for insert, compute, update, delete
@@ -154,8 +154,8 @@ Pixeltable lets you build multimodal datasets and curate them for training and e
 - **Add new samples incrementally**, and computed columns update automatically
 
 
-<Card title="Create a PyTorch dataset" icon="database" href="/examples/pytorch-dataset" cta="View example">
-  Score a collection of labeled photos with your own PyTorch model and train a classifier on the best ones.
+<Card title="Create a PyTorch dataset" icon="dumbbell" href="/quickstarts/pytorch-dataset" cta="View example">
+  Build a curated image dataset for training PyTorch models.
 </Card>
 
 ### Why use Pixeltable for datasets

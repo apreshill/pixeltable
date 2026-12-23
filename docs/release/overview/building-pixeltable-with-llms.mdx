@@ -3,7 +3,7 @@ title: 'Skills and MCP'
 description: 'Install the Pixeltable skill, then use the same application file locally and on Pixeltable Cloud'
 ---
 
-Hand the agent [get-started.md](https://www.pixeltable.com/get-started.md) to install the CLI, the [skill](https://github.com/pixeltable/pixeltable-skill), and MCP. After that, follow the [Quickstart](/overview/quick-start): write `app.py`, create its table, then start the service.
+Hand the agent [get-started.md](https://www.pixeltable.com/get-started.md) to install the CLI, the [skill](https://github.com/pixeltable/pixeltable-skill), and MCP. After that, follow [Create an image processing API](/overview/quick-start): write `app.py`, create its table, then start the service.
 
 If the agent's code looks out of date, [AI skills](/resources/ai-skills) shows how to tell the skill is stale and reinstall it.
 
@@ -28,7 +28,7 @@ Works with tools that support [Agent Skills](https://agentskills.io/specificatio
 
     ```bash
     /plugin marketplace add pixeltable/pixeltable-skill
-    /plugin install pixeltable-skill@pixeltable-skill
+    /plugin install pixeltable@pixeltable-skill
     ```
   </Tab>
   <Tab title="Any LLM">
@@ -90,7 +90,7 @@ To call remote MCP tools from a table column, use `pxt.mcp_udfs(url)` (see [Agen
 ## Next
 
 <CardGroup cols={2}>
-  <Card title="Quickstart" icon="bolt" href="/overview/quick-start">
+  <Card title="Create an image processing API" icon="plug" href="/overview/quick-start">
     Write `app.py`, create the tables, then start the endpoints.
   </Card>
   <Card title="Agents as tables" icon="robot" href="/use-cases/agentic-workflows">

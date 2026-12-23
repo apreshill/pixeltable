@@ -4,7 +4,7 @@ sidebarTitle: 'How it works'
 description: 'What Pixeltable does with app.py: tables and computed columns, views, indexes, services, the catalog, and diff, update and prune.'
 ---
 
-The [Quickstart](/overview/quick-start) gets one app running. This page explains what each part of an `app.py` means to Pixeltable, and what `pxt schema` and `pxt service` do with it. Its examples use the `Docs` table and `ingest` service from the app that `pxt service example --out app.py` writes.
+[Create an image processing API](/overview/quick-start) gets one app running. This page explains what each part of an `app.py` means to Pixeltable, and what `pxt schema` and `pxt service` do with it. Its examples use the `Docs` table and `ingest` service from the app that `pxt service example --out app.py` writes.
 
 ## One file, two commands
 
@@ -49,7 +49,7 @@ Every insert, update, recompute and schema change makes a new version of the tab
 
 ## Views and iterators
 
-A `TableModel` class with `base=` is a view of another table. It has its base's columns plus its own, and it updates when rows arrive in the base. Add an iterator and each base row becomes many view rows:
+A `TableModel` class with `base=` is a view of another table. It has its base's columns plus its own, and it updates when rows are added to the base. Add an iterator and each base row becomes many view rows:
 
 ```python
 class Videos(TableModel, name='videos'):
