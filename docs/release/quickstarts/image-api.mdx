@@ -7,7 +7,7 @@ description: "Build an API that transforms every image you send it and stores th
 
 This quickstart builds an API that transforms images with a Pillow function, `quantize()`, and stores each result with its original. You can retrieve both from Python or over HTTP.
 
-You define the transform once, in a table schema. The next image, or the next ten, are all processed, stored and retrieved the same way. To do something else with your images, change the function.
+You define the transform as a [computed column](/tutorials/computed-columns) in your table schema, so the next image, or the next ten, are all processed, stored and retrieved the same way.
 
 ## Prerequisites
 
