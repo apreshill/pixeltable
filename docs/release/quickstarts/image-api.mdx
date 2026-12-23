@@ -86,6 +86,12 @@ The `Photos` class is the table schema. You provide `title` and `photo` for each
     pxt schema update app.py my_app
     ```
 
+    The last line shows the new table:
+
+    ```text
+    created   my_app/photos
+    ```
+
     `pxt init` marks the folder as a project, so Pixeltable can find your code. `my_app` is a directory in Pixeltable's local database, not a folder on disk.
   </Step>
   <Step title="Insert photos">
@@ -111,6 +117,7 @@ The `Photos` class is the table schema. You provide `title` and `photo` for each
     Pixeltable ran the schema's code on both photos and stored the results:
 
     ```text
+    Inserted 2 rows with 0 errors in 1.80 s (1.11 rows/s)
           title  width
     0    Clover   1024
     1  Starfish    962
@@ -140,18 +147,46 @@ The `Photos` class is the table schema. You provide `title` and `photo` for each
       -d '{"title": "Leaves", "photo": "https://open-images-dataset.s3.amazonaws.com/validation/3b07a2c0d5c0c789.jpg"}'
     ```
 
-    This photo was processed and stored like the first two. Open the `quantized` URL to see the transformed image:
+    This photo was processed and stored like the first two. The response has the same `width` as this one, and its own `quantized` URL:
 
     ```json
     {"quantized": "http://127.0.0.1:64511/_pxt/media/...", "width": 1024}
     ```
 
-    To list all three photos, send a POST to `SERVICE_URL/list`.
+    Open the `quantized` URL from your response. You should see this image:
+
+    <Frame>
+      <img src="/images/quickstarts/image-api-leaves.png" alt="A painting of poinsettia leaves, reduced to flat areas of color" />
+    </Frame>
+
+  </Step>
+  <Step title="Retrieve all the results">
+    This lists every image in the table, whether you added it from Python or over HTTP:
+
+    ```bash
+    curl -X POST SERVICE_URL/list
+    ```
+
+    The response has all three titles, each with its own `quantized` URL:
+
+    ```json
+    {"rows": [
+      {"title": "Clover", "quantized": "http://127.0.0.1:64511/_pxt/media/..."},
+      {"title": "Starfish", "quantized": "http://127.0.0.1:64511/_pxt/media/..."},
+      {"title": "Leaves", "quantized": "http://127.0.0.1:64511/_pxt/media/..."}
+    ]}
+    ```
   </Step>
   <Step title="Stop the service">
     ```bash
     pxt service stop my_app/photos
     pxt daemon stop
+    ```
+
+    The first command confirms that the API stopped:
+
+    ```text
+    stopped: 1 service(s)
     ```
 
     The second command stops the background process that runs the local database.
