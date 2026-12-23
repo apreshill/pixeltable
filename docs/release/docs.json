@@ -26,16 +26,15 @@
             "group": "Getting started",
             "pages": [
               "overview/pixeltable",
+              "overview/quick-start",
               {
-                "group": "Quickstarts",
-                "root": "overview/quick-start",
+                "group": "Examples",
                 "pages": [
-                  "quickstarts/image-api",
-                  "quickstarts/index-videos",
-                  "quickstarts/index-pdfs",
-                  "quickstarts/index-images",
-                  "quickstarts/pytorch-dataset",
-                  "quickstarts/hosted-table"
+                  "examples/index-videos",
+                  "examples/index-pdfs",
+                  "examples/index-images",
+                  "examples/pytorch-dataset",
+                  "examples/hosted-table"
                 ]
               },
               {

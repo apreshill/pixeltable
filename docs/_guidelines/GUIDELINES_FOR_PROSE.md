@@ -61,11 +61,11 @@ Everyone else is a pointer, not a second copy.
 
 ## README and overview pages
 
-`README.md`, Why Pixeltable (`overview/why-pixeltable.mdx`), Quickstarts (`overview/quick-start.mdx`) and How it works
+`README.md`, Why Pixeltable (`overview/why-pixeltable.mdx`), the Quickstart (`overview/quick-start.mdx`) and How it works
 (`overview/how-it-works.mdx`) are written for a developer deciding whether to try Pixeltable. The docs Overview
 (`overview/pixeltable.mdx`) is a port of the README, with the same sections and wording, except that its "Why use
 Pixeltable" sections are nested under their use case with shorter headings, and it leaves out the README's closing
-sections (community, contributing, license). The README's examples are separate pages in `quickstarts/`, and the
+sections (community, contributing, license). The README's examples are separate pages in `examples/`, and the
 Overview links to them. Each one goes from prerequisites to the complete file from
 `docs/readme-examples/`, then how to run it, then what the code does. Change the README and its docs counterpart in
 the same PR. On these pages:
@@ -74,30 +74,32 @@ the same PR. On these pages:
   is the wrong tool.
 - The subject can be "you", "we" or Pixeltable, and a step can give its reason ("run them in that order, since a
   service needs its tables to exist") instead of a negation pair.
-- Readers of the quickstarts have never used Pixeltable. Use the README's words: backends, tables, computed columns,
+- Readers of the Quickstart and the examples have never used Pixeltable. Use the README's words: backends, tables, computed columns,
   materialized views, API endpoints. One sentence above the starter code names the parts
   and links to their docs. Don't add a glossary. Say what a model does the first time it's named. Don't describe Pixeltable as running data through steps or a pipeline.
   "You" is the developer building the backend. Say what they're building (an HTTP API with no user interface) and that
   their own app calls it.
-- In the quickstarts, give the reason before the command. The intro says what the reader will be able to do, each step
+- In the Quickstart and the examples, give the reason before the command. The intro says what the reader will be able to do, each step
   opens with one line on what it gets them, and "Code explanation" says why the code is built that way. Say it
   plainly: "This creates an empty local table", not "This turns your file into a real table" or "This is the payoff".
-- A quickstart is complete: it downloads its own sample files and never asks the reader to supply a file, model or
+- Each of these pages is complete: it downloads its own sample files and never asks the reader to supply a file, model or
   dataset. Use at least two samples in a search example, so the results show that search tells them apart. Show real
-  output from a run, then end with one sentence on what the reader has now and two or three next steps.
-  `quickstarts/pytorch-dataset.mdx` differs from the README example for this reason.
-- Code blocks in the quickstarts use single blank lines, like the README, even where the source file has two.
-- `overview/quick-start.mdx` is a landing page: each card says what the quickstart builds.
-  Page descriptions do the same: say what the reader gets, not the steps or the file count.
-  The reader is a developer. `quickstarts/hosted-table.mdx`
-  is the model for the others. The description and card name what they build and who or what uses it. The intro is
-  one short paragraph: what the quickstart builds, what Pixeltable does in it, and what comes back. Assume the
-  reader has never heard of a Pixeltable table. Separate the point from the example: the point of the image API
+  output from a run for every step, so the reader can check their own, and say which parts will differ, such as ports
+  and URLs. Show media with a dashboard screenshot, not only as text. Then end with one sentence on what the reader has now and two or three next steps.
+  `examples/pytorch-dataset.mdx` differs from the README example for this reason.
+- Code blocks on these pages use single blank lines, like the README, even where the source file has two.
+- There is one Quickstart, `overview/quick-start.mdx`. It is the quickstart itself, not a page of links to choose
+  from. Every other walkthrough is an example, in `examples/`.
+  Page descriptions say what the reader gets, not the steps or the file count.
+  The reader is a developer. `examples/hosted-table.mdx`
+  is the model for the others. The description names what the page builds and who or what uses it. The intro is
+  one short paragraph: what the page builds, what Pixeltable does in it, and what comes back. Assume the
+  reader has never heard of a Pixeltable table. Separate the point from the example: the point of the Quickstart
   is that a schema processes, stores and retrieves every image the same way, not that it makes 8-color photos. Don't add a list of imagined uses. Name models and explain
   how they work only in "Code explanation".
   Write for developers: no "New to Pixeltable?", "Start here" or "your first".
-  `quickstarts/image-api.mdx` is the first one to do. It is local only and ends
-  with three cards for what to do next. `quickstarts/hosted-table.mdx` says what Cloud is, creates a
+  The Quickstart is local only and ends
+  with three cards for what to do next. `examples/hosted-table.mdx` says what Cloud is, creates a
   hosted table, then adds API endpoints as an optional second part. The app
   and Cloud commands match the quickstart in the Cloud dashboard. Changing a column and recomputing it belongs in How it works.
 - What reruns, how failures are stored and how versions work live in How it works. The README keeps a short list,

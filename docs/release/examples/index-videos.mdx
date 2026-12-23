@@ -5,7 +5,7 @@ description: "Build a search API that finds videos by what's said and what's sho
 
 {/* The starter code is copied from docs/readme-examples/video_app.py. Keep them the same, except for single blank lines here. */}
 
-This quickstart builds a web API for searching videos. Pixeltable stores each video you upload, transcribes it, and takes a frame from every second. A search for "traffic" compares the word with the transcripts and the frames, and returns the closest matches.
+This example builds a web API for searching videos. Pixeltable stores each video you upload, transcribes it, and takes a frame from every second. A search for "traffic" compares the word with the transcripts and the frames, and returns the closest matches.
 
 ## Prerequisites
 
@@ -106,7 +106,7 @@ def search_text(query: str) -> dict[str, list[dict]]:
 
 <Steps>
   <Step title="Download the sample files">
-    These are a one-minute interview and a short street scene with no sound:
+    These are a one-minute interview (6.2 MB) and a short street scene with no sound (6.1 MB):
 
     ```bash
     curl -L -o interview.mp4 https://raw.githubusercontent.com/pixeltable/pixeltable/release/docs/resources/audio-transcription-demo/Lex-Fridman-Podcast-430-Excerpt-0.mp4
@@ -121,6 +121,14 @@ def search_text(query: str) -> dict[str, list[dict]]:
     pxt schema update video_app.py video_app
     ```
 
+    It lists each table it creates:
+
+    ```text
+    created   video_app/videos
+    created   video_app/sentences
+    created   video_app/frames
+    ```
+
     `pxt init` marks the folder as a project, so Pixeltable can find your code.
   </Step>
   <Step title="Start the service">
@@ -130,7 +138,15 @@ def search_text(query: str) -> dict[str, list[dict]]:
     pxt service update video_app.py video_app
     ```
 
-    It prints the service's URL. Save it for the next steps, with your own port:
+    It prints the URL and endpoints:
+
+    ```text
+    + video_app                applied  http://127.0.0.1:51177
+        path '/search' will be served  [additive]
+        route 'POST /videos' will be added  [additive]
+    ```
+
+    Save the URL for the next steps, with your own port:
 
     ```bash
     SERVICE_URL=http://127.0.0.1:51177
@@ -144,13 +160,32 @@ def search_text(query: str) -> dict[str, list[dict]]:
     curl -F video=@street.mp4 $SERVICE_URL/videos
     ```
 
-    Each response has a `job_url`. Processing runs in the background, so run `curl` on both URLs until the status is `done`:
+    Each response has a `job_url`:
+
+    ```json
+    {"id": "d4385035...", "job_url": "http://127.0.0.1:51177/_pxt/jobs/d4385035..."}
+    ```
+
+    Processing runs in the background, so run `curl` on both job URLs until the status is `done`:
 
     ```json
     {"status": "done", "error": null, "error_detail": null, "result": {"id": "01a2a003-..."}}
     ```
 
     The `id` identifies the video in search results.
+  </Step>
+  <Step title="See your table">
+    Open the dashboard, a local web page that comes with Pixeltable:
+
+    ```bash
+    pxt dashboard
+    ```
+
+    In the sidebar, open `video_app`, then `videos`. Click a video to play it, or play its audio in the row. The street video has no sound, so its audio and transcript are empty:
+
+    <Frame>
+      <img src="/images/examples/index-videos.png" alt="The videos table in the dashboard: each row has a video, an audio player and a transcript" />
+    </Frame>
   </Step>
   <Step title="Search">
     Search for something the street video shows:
@@ -171,12 +206,24 @@ def search_text(query: str) -> dict[str, list[dict]]:
     curl "$SERVICE_URL/search?query=happy%20memories"
     ```
 
-    The closest sentences have the interview's `id`. `sim` is the similarity score, and each list has the closest match first.
+    The closest sentences have the interview's `id`:
+
+    ```json
+    {"sentences": [{"id": "01a2a003-...", "sim": 0.914}, ...], "frames": [...]}
+    ```
+
+    `sim` is the similarity score, and each list has the closest match first.
   </Step>
   <Step title="Stop the service">
     ```bash
     pxt service stop video_app/video_app
     pxt daemon stop
+    ```
+
+    The first command confirms that the API stopped:
+
+    ```text
+    stopped: 1 service(s)
     ```
 
     The second command stops the background process that runs the local database. Your videos stay in the tables.
@@ -202,5 +249,5 @@ def search_text(query: str) -> dict[str, list[dict]]:
 You now have an API that searches videos by speech and by image.
 
 - [How it works](/overview/how-it-works): what happens when you change the code and run the commands again
-- [Create a hosted table](/quickstarts/hosted-table): use a table from other machines
+- [Create a hosted table](/examples/hosted-table): use a table from other machines
 - [Embedding indexes](/platform/embedding-indexes): use a different model for search

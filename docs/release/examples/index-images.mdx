@@ -5,7 +5,7 @@ description: "Build a search API that finds images by what's in them, including 
 
 {/* The starter code is copied from docs/readme-examples/image_app.py. Keep them the same, except for single blank lines here. */}
 
-This quickstart builds a web API for searching images. Pixeltable stores each image you upload and divides it into smaller tiles. A search for "airplane" compares the word with the whole image and with each tile, so it can find a small plane in a large photo.
+This example builds a web API for searching images. Pixeltable stores each image you upload and divides it into smaller tiles. A search for "airplane" compares the word with the whole image and with each tile, so it can find a small plane in a large photo.
 
 ## Prerequisites
 
@@ -90,7 +90,7 @@ def search_text(query: str) -> list[dict]:
 
 <Steps>
   <Step title="Download the sample files">
-    These are aerial photos of an airfield and a solar farm:
+    These are photos of an airfield (7.7 MB) and a solar farm (1.7 MB):
 
     ```bash
     curl -L -o airfield.jpg https://raw.githubusercontent.com/pixeltable/pixeltable/release/docs/resources/images/amarg-boneyard.jpg
@@ -109,6 +109,13 @@ def search_text(query: str) -> list[dict]:
     pxt schema update image_app.py image_app
     ```
 
+    It lists each table it creates:
+
+    ```text
+    created   image_app/images
+    created   image_app/tiles
+    ```
+
     `pxt init` marks the folder as a project, so Pixeltable can find your code.
   </Step>
   <Step title="Start the service">
@@ -118,7 +125,15 @@ def search_text(query: str) -> list[dict]:
     pxt service update image_app.py image_app
     ```
 
-    It prints the service's URL. Save it for the next steps, with your own port:
+    It prints the URL and endpoints:
+
+    ```text
+    + image_app                applied  http://127.0.0.1:51177
+        path '/search' will be served  [additive]
+        route 'POST /images' will be added  [additive]
+    ```
+
+    Save the URL for the next steps, with your own port:
 
     ```bash
     SERVICE_URL=http://127.0.0.1:51177
@@ -132,13 +147,32 @@ def search_text(query: str) -> list[dict]:
     curl -F image=@solar.jpg $SERVICE_URL/images
     ```
 
-    Each response has a `job_url`. Processing runs in the background, so run `curl` on both URLs until the status is `done`:
+    Each response has a `job_url`:
+
+    ```json
+    {"id": "d4385035...", "job_url": "http://127.0.0.1:51177/_pxt/jobs/d4385035..."}
+    ```
+
+    Processing runs in the background, so run `curl` on both job URLs until the status is `done`:
 
     ```json
     {"status": "done", "error": null, "error_detail": null, "result": {"id": "01a2a003-..."}}
     ```
 
     The `id` identifies the image in search results.
+  </Step>
+  <Step title="See your table">
+    Open the dashboard, a local web page that comes with Pixeltable:
+
+    ```bash
+    pxt dashboard
+    ```
+
+    In the sidebar, open `image_app`, then `images`. Each image has the caption that BLIP wrote. Click an image to enlarge it:
+
+    <Frame>
+      <img src="/images/examples/index-images.png" alt="The images table in the dashboard: each row has an image and its caption" />
+    </Frame>
   </Step>
   <Step title="Search">
     ```bash
@@ -157,6 +191,12 @@ def search_text(query: str) -> list[dict]:
     ```bash
     pxt service stop image_app/image_app
     pxt daemon stop
+    ```
+
+    The first command confirms that the API stopped:
+
+    ```text
+    stopped: 1 service(s)
     ```
 
     The second command stops the background process that runs the local database. Your images stay in the tables.
@@ -182,5 +222,5 @@ def search_text(query: str) -> list[dict]:
 You now have an API that finds images, and the part of the image that matches.
 
 - [How it works](/overview/how-it-works): what happens when you change the code and run the commands again
-- [Create a hosted table](/quickstarts/hosted-table): use a table from other machines
+- [Create a hosted table](/examples/hosted-table): use a table from other machines
 - [Embedding indexes](/platform/embedding-indexes): use a different model for search
