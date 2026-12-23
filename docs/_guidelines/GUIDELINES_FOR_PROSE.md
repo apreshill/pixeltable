@@ -88,7 +88,7 @@ the same PR. On these pages:
   and URLs. Show media with a dashboard screenshot, not only as text. Describe
   a feature in the words of its own docs page, such as `platform/dashboard.mdx`, not a new description. Then end with one sentence on what the reader has now and two or three next steps.
   `examples/pytorch-dataset.mdx` differs from the README example for this reason.
-- Each of these pages starts, after the intro, with "Directory structure": an annotated tree of the finished project
+- Each of these pages starts, after the intro, with "Project structure": an annotated tree of the finished project
   folder. It says which files the reader writes and which ones a command makes. Update it when the files change.
 - Code blocks on these pages use single blank lines, like the README, even where the source file has two.
 - There is one Quickstart, `overview/quick-start.mdx`. It is the quickstart itself, not a page of links to choose
