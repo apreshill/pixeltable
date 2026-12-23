@@ -65,7 +65,7 @@ Everyone else is a pointer, not a second copy.
 (`overview/how-it-works.mdx`) are written for a developer deciding whether to try Pixeltable. The docs Overview
 (`overview/pixeltable.mdx`) is a port of the README, with the same sections and wording, except that its "Why use
 Pixeltable" sections are nested under their use case with shorter headings, and it leaves out the README's closing
-sections (community, contributing, license). The README's examples are separate pages in `tutorials/`, and the
+sections (community, contributing, license). The README's examples are separate pages in `examples/`, and the
 Overview links to them. Each one goes from prerequisites to the complete file from
 `docs/readme-examples/`, then how to run it, then what the code does. Change the README and its docs counterpart in
 the same PR. On these pages:
@@ -74,12 +74,12 @@ the same PR. On these pages:
   is the wrong tool.
 - The subject can be "you", "we" or Pixeltable, and a step can give its reason ("run them in that order, since a
   service needs its tables to exist") instead of a negation pair.
-- Readers of the Quickstart and these tutorials have never used Pixeltable. Use the README's words: backends, tables, computed columns,
+- Readers of the Quickstart and the examples have never used Pixeltable. Use the README's words: backends, tables, computed columns,
   materialized views, API endpoints. One sentence above the starter code names the parts
   and links to their docs. Don't add a glossary. Say what a model does the first time it's named. Don't describe Pixeltable as running data through steps or a pipeline.
   "You" is the developer building the backend. Say what they're building (an HTTP API with no user interface) and that
   their own app calls it.
-- In the Quickstart and these tutorials, give the reason before the command. The intro says what the reader will be able to do, each step
+- In the Quickstart and the examples, give the reason before the command. The intro says what the reader will be able to do, each step
   opens with one line on what it gets them, and "Code explanation" says why the code is built that way. Say it
   plainly: "This creates an empty local table", not "This turns your file into a real table" or "This is the payoff".
 - Each of these pages is complete: it downloads its own sample files and never asks the reader to supply a file, model or
@@ -87,13 +87,14 @@ the same PR. On these pages:
   output from a run for every step, so the reader can check their own, and say which parts will differ, such as ports
   and URLs. Show media with a dashboard screenshot, not only as text. Describe
   a feature in the words of its own docs page, such as `platform/dashboard.mdx`, not a new description. Then end with one sentence on what the reader has now and two or three next steps.
-  `tutorials/pytorch-dataset.mdx` differs from the README example for this reason.
+  `examples/pytorch-dataset.mdx` differs from the README example for this reason.
+- Each of these pages starts, after the intro, with "Project files": an annotated tree of the finished project
+  folder. It says which files the reader writes and which ones a command makes. Update it when the files change.
 - Code blocks on these pages use single blank lines, like the README, even where the source file has two.
 - There is one Quickstart, `overview/quick-start.mdx`. It is the quickstart itself, not a page of links to choose
-  from. "Getting started" stays short, as on most open source docs sites: worked builds go in the
-  Tutorials tab (`tutorials/`), and the hosted table is under "How to".
+  from. Every other walkthrough is in `examples/`, in the same "Getting started" section.
   Page descriptions say what the reader gets, not the steps or the file count.
-  The reader is a developer. `howto/hosted-table.mdx`
+  The reader is a developer. `examples/hosted-table.mdx`
   is the model for the others. The description names what the page builds and who or what uses it. The intro is
   one short paragraph: what the page builds, what Pixeltable does in it, and what comes back. Assume the
   reader has never heard of a Pixeltable table. Separate the point from the example: the point of the Quickstart
@@ -101,7 +102,7 @@ the same PR. On these pages:
   how they work only in "Code explanation".
   Write for developers: no "New to Pixeltable?", "Start here" or "your first".
   The Quickstart is local only and ends
-  with three cards for what to do next. `howto/hosted-table.mdx` says what Cloud is, creates a
+  with three cards for what to do next. `examples/hosted-table.mdx` says what Cloud is, creates a
   hosted table, then adds API endpoints as an optional second part. The app
   and Cloud commands match the quickstart in the Cloud dashboard. Changing a column and recomputing it belongs in How it works.
 - What reruns, how failures are stored and how versions work live in How it works. The README keeps a short list,

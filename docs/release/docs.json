@@ -28,6 +28,16 @@
               "overview/pixeltable",
               "overview/quick-start",
               {
+                "group": "Examples",
+                "pages": [
+                  "examples/index-videos",
+                  "examples/index-pdfs",
+                  "examples/index-images",
+                  "examples/pytorch-dataset",
+                  "examples/hosted-table"
+                ]
+              },
+              {
                 "group": "Build with coding agents",
                 "expanded": true,
                 "pages": [
@@ -68,7 +78,6 @@
                   "howto/deployment/security"
                 ]
               },
-              "howto/hosted-table",
               "cloud"
             ]
           },
@@ -319,20 +328,6 @@
         "tab": "Tutorials",
         "pages": [
           "overview/ten-minute-tour",
-          {
-            "group": "Build backends for AI apps",
-            "pages": [
-              "tutorials/index-videos",
-              "tutorials/index-pdfs",
-              "tutorials/index-images"
-            ]
-          },
-          {
-            "group": "Curate ML datasets",
-            "pages": [
-              "tutorials/pytorch-dataset"
-            ]
-          },
           {
             "group": "Core Concepts",
             "pages": [

@@ -5,22 +5,36 @@ description: "Build a search API that finds the right page in a PDF library, by 
 
 {/* The starter code is copied from docs/readme-examples/pdf_app.py. Keep them the same, except for single blank lines here. */}
 
-This tutorial builds a web API for searching PDFs. Pixeltable stores each PDF you upload and splits it into sentences and page images. A search for "quarterly earnings" compares the words with both, and returns the closest matches with their page numbers.
+This example builds a web API for searching PDFs. Pixeltable stores each PDF you upload and splits it into sentences and page images. A search for "quarterly earnings" compares the words with both, and returns the closest matches with their page numbers.
+
+## Project files
+
+At the end, your project folder looks like this:
+
+```text
+pdf-search/
+├── pdf_app.py       <- Your tables, indexes and search API
+├── report.pdf       <- Sample PDF, downloaded
+├── paper.pdf        <- Sample PDF, downloaded
+└── pixeltable.toml  <- Settings, made by `pxt init`
+```
 
 ## Prerequisites
 
 You need Python 3.11 or later. CLIP, the search model, runs on your machine, so you don't need an API key.
 
-Install Pixeltable, the packages CLIP needs, and the spaCy model that splits text into sentences:
+Make a project folder, then install Pixeltable, the packages CLIP needs, and the spaCy model that splits text into sentences:
 
 ```bash
+mkdir pdf-search
+cd pdf-search
 pip install -U 'pixeltable[serve]' torch transformers spacy
 python -m spacy download en_core_web_sm
 ```
 
 ## Starter code
 
-Copy this code into a file named `pdf_app.py`. It's the whole backend. [Materialized views](/platform/views) keep each PDF's sentences and pages in sync with it, [embedding indexes](/platform/embedding-indexes) make them searchable, and [API endpoints](/howto/deployment/serving) connect it to your app.
+Copy this code into a file named `pdf_app.py` in `pdf-search`. It's the whole backend. [Materialized views](/platform/views) keep each PDF's sentences and pages in sync with it, [embedding indexes](/platform/embedding-indexes) make them searchable, and [API endpoints](/howto/deployment/serving) connect it to your app.
 
 ```python pdf_app.py
 import pixeltable as pxt
@@ -103,7 +117,7 @@ def search_text(query: str) -> dict[str, list[dict]]:
     ```
   </Step>
   <Step title="Create the tables">
-    This creates empty local tables from your Python file. From the folder with `pdf_app.py`, run:
+    This creates empty local tables from your Python file. From `pdf-search`, run:
 
     ```bash
     pxt init
@@ -173,7 +187,7 @@ def search_text(query: str) -> dict[str, list[dict]]:
     In the sidebar, open `pdf_app`, then `pages`. There is one row for each of the 27 pages in the two PDFs. Click a page to enlarge it:
 
     <Frame>
-      <img src="/images/tutorials/index-pdfs.png" alt="The pages view in the dashboard: each row has an image of a PDF page and its page number" />
+      <img src="/images/examples/index-pdfs.png" alt="The pages view in the dashboard: each row has an image of a PDF page and its page number" />
     </Frame>
   </Step>
   <Step title="Search">
@@ -237,5 +251,5 @@ def search_text(query: str) -> dict[str, list[dict]]:
 You now have an API that searches PDFs and returns page numbers.
 
 - [How it works](/overview/how-it-works): what happens when you change the code and run the commands again
-- [Create a hosted table](/howto/hosted-table): use a table from other machines
+- [Create a hosted table](/examples/hosted-table): use a table from other machines
 - [Embedding indexes](/platform/embedding-indexes): use a different model for search

@@ -5,21 +5,35 @@ description: "Build a search API that finds images by what's in them, including 
 
 {/* The starter code is copied from docs/readme-examples/image_app.py. Keep them the same, except for single blank lines here. */}
 
-This tutorial builds a web API for searching images. Pixeltable stores each image you upload and divides it into smaller tiles. A search for "airplane" compares the word with the whole image and with each tile, so it can find a small plane in a large photo.
+This example builds a web API for searching images. Pixeltable stores each image you upload and divides it into smaller tiles. A search for "airplane" compares the word with the whole image and with each tile, so it can find a small plane in a large photo.
+
+## Project files
+
+At the end, your project folder looks like this:
+
+```text
+image-search/
+├── image_app.py     <- Your tables, indexes and search API
+├── airfield.jpg     <- Sample photo, downloaded
+├── solar.jpg        <- Sample photo, downloaded
+└── pixeltable.toml  <- Settings, made by `pxt init`
+```
 
 ## Prerequisites
 
 You need Python 3.11 or later. The models, BLIP and CLIP, run on your machine, so you don't need an API key.
 
-Install Pixeltable and the packages the models need:
+Make a project folder, then install Pixeltable and the packages the models need:
 
 ```bash
+mkdir image-search
+cd image-search
 pip install -U 'pixeltable[serve]' torch transformers
 ```
 
 ## Starter code
 
-Copy this code into a file named `image_app.py`. It's the whole backend. A [computed column](/tutorials/computed-columns) captions each image, a [materialized view](/platform/views) keeps its tiles in sync with it, [embedding indexes](/platform/embedding-indexes) make both searchable, and [API endpoints](/howto/deployment/serving) connect it to your app.
+Copy this code into a file named `image_app.py` in `image-search`. It's the whole backend. A [computed column](/tutorials/computed-columns) captions each image, a [materialized view](/platform/views) keeps its tiles in sync with it, [embedding indexes](/platform/embedding-indexes) make both searchable, and [API endpoints](/howto/deployment/serving) connect it to your app.
 
 ```python image_app.py
 import pixeltable as pxt
@@ -102,7 +116,7 @@ def search_text(query: str) -> list[dict]:
     </Frame>
   </Step>
   <Step title="Create the tables">
-    This creates empty local tables from your Python file. From the folder with `image_app.py`, run:
+    This creates empty local tables from your Python file. From `image-search`, run:
 
     ```bash
     pxt init
@@ -171,7 +185,7 @@ def search_text(query: str) -> list[dict]:
     In the sidebar, open `image_app`, then `images`. Each image has the caption that BLIP wrote. Click an image to enlarge it:
 
     <Frame>
-      <img src="/images/tutorials/index-images.png" alt="The images table in the dashboard: each row has an image and its caption" />
+      <img src="/images/examples/index-images.png" alt="The images table in the dashboard: each row has an image and its caption" />
     </Frame>
   </Step>
   <Step title="Search">
@@ -222,5 +236,5 @@ def search_text(query: str) -> list[dict]:
 You now have an API that finds images, and the part of the image that matches.
 
 - [How it works](/overview/how-it-works): what happens when you change the code and run the commands again
-- [Create a hosted table](/howto/hosted-table): use a table from other machines
+- [Create a hosted table](/examples/hosted-table): use a table from other machines
 - [Embedding indexes](/platform/embedding-indexes): use a different model for search
