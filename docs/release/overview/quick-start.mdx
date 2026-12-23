@@ -9,6 +9,12 @@ This quickstart builds an API that transforms images with a Pillow function, `qu
 
 You define the transform as a [computed column](/tutorials/computed-columns) in your table schema, so the next image, or the next ten, are all processed, stored and retrieved the same way.
 
+You'll preview everything in the [dashboard](/platform/dashboard), a local web page that comes with Pixeltable. At the end, your table looks like this:
+
+<Frame>
+  <img src="/images/quickstart.png" alt="The finished photos table in the dashboard: three rows, each with a title, the original photo, the quantized photo and the width" />
+</Frame>
+
 ## Prerequisites
 
 You need Python 3.11 or later, on Linux, macOS or Windows. The example calls no AI model, so you don't need a model provider's API key. You don't need a Pixeltable account either.
@@ -156,7 +162,7 @@ The `Photos` class is the table schema. You provide `title` and `photo` for each
     An app can display the transformed image from that URL.
   </Step>
   <Step title="See your table">
-    Open the dashboard, a local web page that comes with Pixeltable:
+    Open the dashboard to preview all three photos:
 
     ```bash
     pxt dashboard
